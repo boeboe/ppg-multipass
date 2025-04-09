@@ -1,0 +1,15 @@
+{
+  "definition": {
+    "label": "Deployment Multipass",
+    "deploymentCrdtId": "deplcrdt_default_01",
+    "nodegroups": []
+  },
+  "state": {
+    "repoConfig": {
+      "pratexoPublicHelm": {
+        "login": "echo logged in",
+        "url": "oci://europe-north1-docker.pkg.dev/pratexo-public-5b5a/helm-charts"
+      }
+    }
+  }
+}
