@@ -1,0 +1,16 @@
+#cloud-config
+users:
+  - name: ubuntu
+    passwd: "$6$rounds=4096$abcdefghijk$RANDOMHASHSTRING..."  # optional if using chpasswd
+    lock_passwd: false
+    shell: /bin/bash
+    sudo: ['ALL=(ALL) NOPASSWD:ALL']
+
+chpasswd:
+  expire: false
+  list:
+    - ubuntu:ubuntu
+    - root:root
+
+ssh_pwauth: true
+disable_root: false
