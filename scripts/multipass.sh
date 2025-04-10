@@ -1,108 +1,96 @@
 #!/usr/bin/env bash
-#
-# Helper script to manage a local Multipass Ubuntu cluster setup.
-# Usage:
-#   ./multipass.sh start   # Launches and configures the VMs
-#   ./multipass.sh stop    # Stops the VMs
-#   ./multipass.sh delete  # Deletes and purges the VMs
-#
-
-SCRIPTS_DIR=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
-# shellcheck source=/dev/null
-source "${SCRIPTS_DIR}/env.sh"
-# shellcheck source=/dev/null
-source "${SCRIPTS_DIR}/print.sh"
-
-set -euo pipefail
-
-# Ensure multipass is installed
-if ! command -v multipass &> /dev/null; then
-  print_error "Multipass not installed. Please install it first: https://multipass.run/"
-  exit 1
-fi
+# multipass.sh — Helper functions for VM lifecycle management
 
 #######################################
-# Start and configure the cluster VMs.
-# Launches each VM if it doesn't already exist.
+# Ensures a VM is running, launches it if needed.
+# Globals:
+#   $1 - VM name
+#   $2 - memory
+#   $3 - disk
+#   $4 - cpus
+#   $5 - image
+#   $6 - cloud-init file (optional)
 #######################################
-start_cluster() {
-  print_info "Bootstrapping Ubuntu ${CLUSTER_VM_IMAGE} machines using default Multipass network..."
+function ensure_vm_running() {
+  local NAME="$1"
+  local MEMORY="$2"
+  local DISK="$3"
+  local CPUS="$4"
+  local IMAGE="$5"
+  local CLOUD_INIT="${6:-}"
 
-  for CLUSTER_VM in "${CLUSTER_VM_NAMES[@]}"; do
-    if multipass info "${CLUSTER_VM}" &> /dev/null; then
-      print_warning "${CLUSTER_VM} already exists. Skipping..."
-    else
-      print_info "Launching ${CLUSTER_VM} with ${CLUSTER_VM_MEMORY} RAM..."
-      multipass launch \
-        --name "${CLUSTER_VM}" \
-        --memory "${CLUSTER_VM_MEMORY}" \
-        --disk "${CLUSTER_VM_DISK}" \
-        --cpus "${CLUSTER_VM_CPUS}" \
-        --cloud-init ./cloud-init.yaml \
-        "${CLUSTER_VM_IMAGE}"
-    fi
-  done
+  if multipass info "${NAME}" &> /dev/null; then
+    local STATE
+    STATE=$(multipass info "${NAME}" | awk -F': ' '/State/ { print $2 }' | xargs)
 
-  print_success "All VMs ready."
-  print_info "IP addresses:"
-  for CLUSTER_VM in "${CLUSTER_VM_NAMES[@]}"; do
-    CLUSTER_IP=$(multipass info "${CLUSTER_VM}" | awk '/IPv4/ { print $2 }')
-    print_info "  ${CLUSTER_VM}: ${CLUSTER_IP}"
-  done
+    case "${STATE}" in
+      "Running")
+        print_warning "${NAME} is already running. Skipping launch..."
+        ;;
+      "Stopped")
+        print_info "${NAME} exists but is stopped. Starting..."
+        multipass start "${NAME}"
+        ;;
+      "Deleted")
+        print_info "${NAME} is in deleted state. Purging and relaunching..."
+        multipass purge
+        launch_vm "${NAME}" "${MEMORY}" "${DISK}" "${CPUS}" "${IMAGE}" "${CLOUD_INIT}"
+        ;;
+      *)
+        print_error "Unexpected state '${STATE}' for ${NAME}. Manual intervention may be required."
+        exit 1
+        ;;
+    esac
+  else
+    print_info "Launching new VM: ${NAME}"
+    launch_vm "${NAME}" "${MEMORY}" "${DISK}" "${CPUS}" "${IMAGE}" "${CLOUD_INIT}"
+  fi
 }
 
 #######################################
-# Stops the cluster VMs.
+# Launches a VM using multipass.
 #######################################
-stop_cluster() {
-  print_info "Stopping cluster VMs..."
-  for CLUSTER_VM in "${CLUSTER_VM_NAMES[@]}"; do
-    if multipass info "${CLUSTER_VM}" &> /dev/null; then
-      print_info "Stopping ${CLUSTER_VM}..."
-      multipass stop "${CLUSTER_VM}"
-    else
-      print_warning "${CLUSTER_VM} does not exist. Skipping..."
-    fi
-  done
-  print_success "All VMs stopped."
+function launch_vm() {
+  local NAME="$1"
+  local MEMORY="$2"
+  local DISK="$3"
+  local CPUS="$4"
+  local IMAGE="$5"
+  local CLOUD_INIT="${6:-}"
+
+  multipass launch \
+    --name "${NAME}" \
+    --memory "${MEMORY}" \
+    --disk "${DISK}" \
+    --cpus "${CPUS}" \
+    ${CLOUD_INIT:+--cloud-init "${CLOUD_INIT}"} \
+    "${IMAGE}"
 }
 
 #######################################
-# Deletes and purges the cluster VMs.
-# Stops, deletes, and removes cached data.
+# Stops a VM if it exists.
 #######################################
-delete_cluster() {
-  print_info "Deleting cluster VMs..."
-  for CLUSTER_VM in "${CLUSTER_VM_NAMES[@]}"; do
-    if multipass info "${CLUSTER_VM}" &> /dev/null; then
-      print_info "Stopping ${CLUSTER_VM}..."
-      multipass stop "${CLUSTER_VM}"
-      print_info "Deleting ${CLUSTER_VM}..."
-      multipass delete "${CLUSTER_VM}"
-    else
-      print_warning "${CLUSTER_VM} does not exist. Skipping..."
-    fi
-  done
-
-  print_info "Purging unused VM data..."
-  multipass purge
-
-  print_success "Cluster VMs deleted and data purged."
+function stop_vm() {
+  local NAME="$1"
+  if multipass info "${NAME}" &> /dev/null; then
+    print_info "Stopping ${NAME}..."
+    multipass stop "${NAME}"
+  else
+    print_warning "${NAME} does not exist. Skipping..."
+  fi
 }
 
-# --- Command Dispatcher ---
-case "${1:-}" in
-  start)
-    start_cluster
-    ;;
-  stop)
-    stop_cluster
-    ;;
-  delete)
-    delete_cluster
-    ;;
-  *)
-    echo "Usage: $0 {start|stop|delete}"
-    exit 1
-    ;;
-esac
+#######################################
+# Deletes a VM if it exists.
+#######################################
+function delete_vm() {
+  local NAME="$1"
+  if multipass info "${NAME}" &> /dev/null; then
+    print_info "Stopping ${NAME}..."
+    multipass stop "${NAME}"
+    print_info "Deleting ${NAME}..."
+    multipass delete "${NAME}"
+  else
+    print_warning "${NAME} does not exist. Skipping..."
+  fi
+}

@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+#
+# Main script to manage the Pratexo multipass environment.
+# Usage:
+#   ./pratexo.sh start   # Launches and configures the VMs
+#   ./pratexo.sh stop    # Stops the VMs
+#   ./pratexo.sh delete  # Deletes and purges the VMs
+#
+
+SCRIPTS_DIR=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+# shellcheck source=/dev/null
+source "${SCRIPTS_DIR}/env.sh"
+# shellcheck source=/dev/null
+source "${SCRIPTS_DIR}/print.sh"
+# shellcheck source=/dev/null
+source "${SCRIPTS_DIR}/multipass.sh"
+
+set -euo pipefail
+
+# Ensure multipass is installed
+if ! command -v multipass &> /dev/null; then
+  print_error "Multipass not installed. Please install it first: https://multipass.run/"
+  exit 1
+fi
+
+#######################################
+# Starts and configures the alphanode VM.
+#######################################
+function start_alphanode() {
+  print_info "Starting alphanode VM..."
+  ensure_vm_running "${ALPHANODE_VM_NAME}" "${ALPHANODE_VM_MEMORY}" "${ALPHANODE_VM_DISK}" "${ALPHANODE_VM_CPUS}" \
+    "${ALPHANODE_VM_IMAGE}" "${SCRIPTS_DIR}/cloud-init.yaml"
+  print_success "Alphanode ready."
+  print_info "IP address:"
+  local IP
+  IP=$(multipass info "${ALPHANODE_VM_NAME}" | awk '/IPv4/ { print $2 }')
+  print_info "  ${ALPHANODE_VM_NAME}: ${IP}"
+}
+
+#######################################
+# Starts and configures the clusternode VMs.
+#######################################
+function start_cluster() {
+  print_info "Starting clusternode VMs..."
+  for NAME in "${CLUSTER_VM_NAMES[@]}"; do
+    ensure_vm_running "${NAME}" "${CLUSTER_VM_MEMORY}" "${CLUSTER_VM_DISK}" "${CLUSTER_VM_CPUS}" \
+      "${CLUSTER_VM_IMAGE}" "${SCRIPTS_DIR}/cloud-init.yaml"
+  done
+
+  print_success "All clusternode VMs ready."
+  print_info "IP addresses:"
+  for NAME in "${CLUSTER_VM_NAMES[@]}"; do
+    local IP
+    IP=$(multipass info "${NAME}" | awk '/IPv4/ { print $2 }')
+    print_info "  ${NAME}: ${IP}"
+  done
+}
+
+#######################################
+# Stops the alphanode VM.
+#######################################
+function stop_alphanode() {
+  print_info "Stopping alphanode VM..."
+  stop_vm "${ALPHANODE_VM_NAME}"
+  print_success "Alphanode stopped."
+}
+
+#######################################
+# Stops the clusternode VMs.
+#######################################
+function stop_cluster() {
+  print_info "Stopping clusternode VMs..."
+  for NAME in "${CLUSTER_VM_NAMES[@]}"; do
+    stop_vm "${NAME}"
+  done
+  print_success "All clusternode VMs stopped."
+}
+
+#######################################
+# Deletes and purges the alphanode VM.
+#######################################
+function delete_alphanode() {
+  print_info "Deleting alphanode VM..."
+  delete_vm "${ALPHANODE_VM_NAME}"
+}
+
+#######################################
+# Deletes and purges the clusternode VMs.
+#######################################
+function delete_cluster() {
+  print_info "Deleting clusternode VMs..."
+  for NAME in "${CLUSTER_VM_NAMES[@]}"; do
+    delete_vm "${NAME}"
+  done
+
+  print_info "Purging unused VM data..."
+  multipass purge
+
+  print_success "Clusternode VMs deleted and data purged."
+}
+
+# --- Command Dispatcher ---
+case "${1:-}" in
+  start)
+    start_alphanode
+    start_cluster
+    ;;
+  stop)
+    stop_alphanode
+    stop_cluster
+    ;;
+  delete)
+    delete_alphanode
+    delete_cluster
+    multipass purge
+    print_success "All VMs deleted and data purged."
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|delete}"
+    exit 1
+    ;;
+esac
