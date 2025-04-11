@@ -35,6 +35,26 @@ function start_alphanode() {
   local IP
   IP=$(multipass info "${ALPHANODE_VM_NAME}" | awk '/IPv4/ { print $2 }')
   print_info "  ${ALPHANODE_VM_NAME}: ${IP}"
+
+  if ! multipass info "${ALPHANODE_VM_NAME}" | grep -q "${ALPHANODE_MOUNT_PATH}"; then
+    print_info "Mounting local source directory to VM..."
+    multipass mount "${SCRIPTS_DIR}" "${ALPHANODE_VM_NAME}:${ALPHANODE_MOUNT_PATH}"
+  else
+    print_info "Source directory already mounted. Skipping mount..."
+  fi
+
+  if ! multipass exec "${ALPHANODE_VM_NAME}" -- test -f "${ALPHANODE_GCLOUD_CONFIG}/application_default_credentials.json"; then
+    print_info "Copying GCP credentials into VM..."
+    multipass exec "${ALPHANODE_VM_NAME}" -- mkdir -p "${ALPHANODE_GCLOUD_CONFIG}"
+    multipass transfer --recursive "${LOCAL_GCLOUD_CONFIG}"/* "${ALPHANODE_VM_NAME}:${ALPHANODE_GCLOUD_CONFIG}/"
+    multipass exec "${ALPHANODE_VM_NAME}" -- sudo chown -R ubuntu:ubuntu "${ALPHANODE_GCLOUD_CONFIG}"
+  else
+    print_info "GCP credentials already present in VM. Skipping copy..."
+  fi
+
+  # --- Execute post-install script inside the VM ---
+  print_info "Executing post-install-alphanode.sh..."
+  multipass exec "${ALPHANODE_VM_NAME}" -- bash "${ALPHANODE_MOUNT_PATH}/post-install-alphanode.sh"
 }
 
 #######################################
