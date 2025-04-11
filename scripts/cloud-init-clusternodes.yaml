@@ -14,3 +14,12 @@ chpasswd:
 
 ssh_pwauth: true
 disable_root: false
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gnupg

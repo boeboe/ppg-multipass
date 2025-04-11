@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# GCP Docker credentials
+DOCKER_CONFIG="/Users/bartvanbos/.docker/config.json"
+
 # Configuration for pratexo alphanode
 export ALPHANODE_VM_NAME="alphanode1"
 export ALPHANODE_VM_MEMORY="4G"

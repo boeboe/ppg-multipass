@@ -29,7 +29,7 @@ fi
 function start_alphanode() {
   print_info "Starting alphanode VM..."
   ensure_vm_running "${ALPHANODE_VM_NAME}" "${ALPHANODE_VM_MEMORY}" "${ALPHANODE_VM_DISK}" "${ALPHANODE_VM_CPUS}" \
-    "${ALPHANODE_VM_IMAGE}" "${SCRIPTS_DIR}/cloud-init.yaml"
+    "${ALPHANODE_VM_IMAGE}" "${SCRIPTS_DIR}/cloud-init-alphanode.yaml"
   print_success "Alphanode ready."
   print_info "IP address:"
   local IP
@@ -44,7 +44,7 @@ function start_cluster() {
   print_info "Starting clusternode VMs..."
   for NAME in "${CLUSTER_VM_NAMES[@]}"; do
     ensure_vm_running "${NAME}" "${CLUSTER_VM_MEMORY}" "${CLUSTER_VM_DISK}" "${CLUSTER_VM_CPUS}" \
-      "${CLUSTER_VM_IMAGE}" "${SCRIPTS_DIR}/cloud-init.yaml"
+      "${CLUSTER_VM_IMAGE}" "${SCRIPTS_DIR}/cloud-init-clusternodes.yaml"
   done
 
   print_success "All clusternode VMs ready."
