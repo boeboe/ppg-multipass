@@ -9,7 +9,7 @@ export ALPHANODE_VM_IMAGE="24.04"
 
 export ALPHANODE_MOUNT_PATH="/home/ubuntu/pratexo"
 export ALPHANODE_GCLOUD_CONFIG="/home/ubuntu/.config/gcloud"
-export LOCAL_GCLOUD_CONFIG="/Users/bartvanbos/.config/gcloud"
+export LOCAL_GCLOUD_CONFIG="${HOME}/.config/gcloud"
 
 # Configuration for pratexo clusternodes
 export CLUSTER_VM_NAMES=("clusternode1" "clusternode2")
