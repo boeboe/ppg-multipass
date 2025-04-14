@@ -25,6 +25,8 @@ packages:
   - gnupg
   - lsb-release
   - docker.io
+  - net-tools
+  - traceroute
 
 groups:
   - docker

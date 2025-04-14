@@ -23,3 +23,9 @@ packages:
   - ca-certificates
   - curl
   - gnupg
+  - lsb-release
+  - net-tools
+  - traceroute
+
+runcmd:
+  - snap install k9s
