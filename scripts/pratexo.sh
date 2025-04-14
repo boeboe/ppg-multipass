@@ -46,8 +46,12 @@ function start_alphanode() {
   if ! multipass exec "${ALPHANODE_VM_NAME}" -- test -f "${ALPHANODE_GCLOUD_CONFIG}/application_default_credentials.json"; then
     print_info "Copying GCP credentials into VM..."
     multipass exec "${ALPHANODE_VM_NAME}" -- mkdir -p "${ALPHANODE_GCLOUD_CONFIG}"
-    multipass transfer --recursive "${LOCAL_GCLOUD_CONFIG}"/* "${ALPHANODE_VM_NAME}:${ALPHANODE_GCLOUD_CONFIG}/"
+    mkdir -p ./tmp/gcloud
+    cp -r "${LOCAL_GCLOUD_CONFIG}"/* ./tmp/gcloud/
+    chmod -R u+rwX ./tmp/gcloud/
+    multipass transfer --recursive ./tmp/gcloud/* "${ALPHANODE_VM_NAME}:${ALPHANODE_GCLOUD_CONFIG}/"
     multipass exec "${ALPHANODE_VM_NAME}" -- sudo chown -R ubuntu:ubuntu "${ALPHANODE_GCLOUD_CONFIG}"
+    rm -rf ./tmp/gcloud
   else
     print_info "GCP credentials already present in VM. Skipping copy..."
   fi
