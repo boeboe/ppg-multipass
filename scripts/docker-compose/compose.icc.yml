@@ -1,0 +1,13 @@
+# docker-compose file for ICC
+services:
+  installationcontroller:
+    image: europe-docker.pkg.dev/pratexo-repo/docker/icc:0.1.19
+    container_name: 'icc'
+    volumes:
+      - ./files/edge-credent.config:/etc/pratexo/edge-credent.config:ro
+      - ./certs:/app/certs:ro
+    environment:
+      - EDGE_CREDENTIALS_FILE=/etc/pratexo/edge-credent.config
+      - EDGE_GATEWAY_URL=https://egtwy.dev2.pratexo.com/api/v1
+      - CERT_PATH=/app/certs/certificate.crt,/app/certs/privatekey.pem
+      - VERIFY_SSL=/app/certs/ca-certificate.crt

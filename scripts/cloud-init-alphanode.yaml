@@ -1,7 +1,7 @@
 #cloud-config
+
 users:
   - name: ubuntu
-    passwd: "$6$rounds=4096$abcdefghijk$RANDOMHASHSTRING..."  # optional if using chpasswd
     lock_passwd: false
     shell: /bin/bash
     sudo: ['ALL=(ALL) NOPASSWD:ALL']
@@ -23,8 +23,8 @@ packages:
   - ca-certificates
   - curl
   - gnupg
+  - lsb-release
   - docker.io
-  - docker-compose
 
 groups:
   - docker
@@ -35,10 +35,32 @@ write_files:
       deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main
 
 runcmd:
-  - [ curl, -s, -o, /tmp/google.gpg, https://packages.cloud.google.com/apt/doc/apt-key.gpg ]
-  - [ gpg, --dearmor, -o, /usr/share/keyrings/cloud.google.gpg, /tmp/google.gpg ]
-  - [ apt-get, update ]
-  - [ apt-get, install, -y, google-cloud-sdk ]
-  - [ usermod, -aG, docker, ubuntu ]
-  - [ systemctl, enable, docker ]
-  - [ systemctl, start, docker ]
+  # Install GCP SDK
+  - curl -s -o /tmp/google.gpg https://packages.cloud.google.com/apt/doc/apt-key.gpg
+  - gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg /tmp/google.gpg
+  - apt-get update
+  - apt-get install -y google-cloud-sdk
+
+  # Enable and start Docker
+  - usermod -aG docker ubuntu
+  - systemctl enable docker
+  - systemctl start docker
+
+  # Install Docker Compose v2 based on architecture
+  - |
+    ARCH=$(uname -m)
+    if [ "$ARCH" = "x86_64" ]; then
+      COMPOSE_ARCH="x86_64"
+    elif [ "$ARCH" = "aarch64" ]; then
+      COMPOSE_ARCH="aarch64"
+    else
+      echo "Unsupported architecture: $ARCH"
+      exit 1
+    fi
+
+    mkdir -p /usr/local/lib/docker/cli-plugins
+    curl -SL https://github.com/docker/compose/releases/latest/download/docker-compose-linux-${COMPOSE_ARCH} \
+      -o /usr/local/lib/docker/cli-plugins/docker-compose
+    chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+    ln -s /usr/local/lib/docker/cli-plugins/docker-compose /usr/local/bin/docker-compose
+    docker compose version
