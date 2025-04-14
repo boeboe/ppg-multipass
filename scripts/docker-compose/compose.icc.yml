@@ -6,6 +6,8 @@ services:
     volumes:
       - ./files/edge-credent.config:/etc/pratexo/edge-credent.config:ro
       - ./certs:/app/certs:ro
+      - ~/.ssh/id_rsa:/root/.ssh/id_rsa:ro
+      - ~/.ssh/id_rsa.pub:/root/.ssh/id_rsa.pub:ro
     environment:
       - EDGE_CREDENTIALS_FILE=/etc/pratexo/edge-credent.config
       - EDGE_GATEWAY_URL=https://egtwy.dev2.pratexo.com/api/v1
