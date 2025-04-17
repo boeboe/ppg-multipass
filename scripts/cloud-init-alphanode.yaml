@@ -27,6 +27,7 @@ packages:
   - docker.io
   - net-tools
   - traceroute
+  - tree
 
 groups:
   - docker
