@@ -1,4 +1,5 @@
 certs/
+files/
 logs/
 mongo-volume/
 tgz/

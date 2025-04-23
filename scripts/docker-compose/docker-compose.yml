@@ -27,6 +27,7 @@ services:
       LOG_DIR: /log
     volumes:
       - ./logs/egw:/usr/src/app/log
+      - ./files/egw:/usr/src/app/files
     ports:
       - '5014:5014'
     depends_on:
@@ -69,13 +70,14 @@ services:
       - CERT_PATH=/etc/ssl/certs/client.crt,/etc/ssl/private/client.key
       - VERIFY_SSL=/etc/ssl/certs/ca-certificate-chain.crt
     volumes:
-      - ./files/edge-credent.config:/etc/pratexo/edge-credent.config:ro
+      - ./config/edge-credent.config:/etc/pratexo/edge-credent.config:ro
       - ~/.ssh/id_rsa:/root/.ssh/id_rsa:ro
       - ~/.ssh/id_rsa.pub:/root/.ssh/id_rsa.pub:ro
       - ./certs/client-icc.crt:/etc/ssl/certs/client.crt:ro
       - ./certs/client-icc.key:/etc/ssl/private/client.key:ro
       - ./certs/ca-certificate-chain.crt:/etc/ssl/certs/ca-certificate-chain.crt:ro
       - ./logs/icc:/app/log
+      - ./files/icc:/app/wrk
     depends_on:
       - nginx
     healthcheck:
@@ -104,7 +106,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./tgz:/app/tgz
+      - ./files/egwd:/app/tgz
       - ./certs/client-egwd.crt:/etc/ssl/certs/client.crt:ro
       - ./certs/client-egwd.key:/etc/ssl/private/client.key:ro
       - ./certs/ca-certificate-chain.crt:/etc/ssl/certs/ca-certificate-chain.crt:ro
