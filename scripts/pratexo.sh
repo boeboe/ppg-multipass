@@ -158,12 +158,18 @@ function update_hosts_entries() {
 
   echo "$END_MARKER" >> "$TMP_FILE"
 
-  # Update /etc/hosts (requires sudo)
+  # Remove old block
   sudo sed -i "/$START_MARKER/,/$END_MARKER/d" /etc/hosts
-  sudo tee -a /etc/hosts < "$TMP_FILE" > /dev/null
+
+  # Only append if there is at least one host between the markers
+  if grep -v "$START_MARKER" "$TMP_FILE" | grep -v "$END_MARKER" | grep -q '.'; then
+    sudo tee -a /etc/hosts < "$TMP_FILE" > /dev/null
+    print_success "/etc/hosts updated with VM entries."
+  else
+    print_info "No active VMs found. Removed old entries block from /etc/hosts."
+  fi
 
   rm "$TMP_FILE"
-  print_success "/etc/hosts updated with VM entries."
 }
 
 # --- Command Dispatcher ---
