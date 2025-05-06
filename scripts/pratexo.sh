@@ -43,21 +43,6 @@ function start_alphanode() {
     print_info "Source directory already mounted. Skipping mount..."
   fi
 
-  print_info "Ensuring Docker is configured for insecure Nexus registry..."
-  multipass exec "${ALPHANODE_VM_NAME}" -- bash -c "if ! grep -q '${ALPHANODE_NEXUS_URL}' /etc/docker/daemon.json 2>/dev/null; then \
-    echo '{\"insecure-registries\": [\"${ALPHANODE_NEXUS_URL}\"]}' | sudo tee /etc/docker/daemon.json; \
-    sudo systemctl restart docker; \
-  else \
-    echo 'Docker already configured for insecure registry. Skipping.'; \
-  fi"
-
-  print_info "Checking Docker login for Nexus..."
-  multipass exec "${ALPHANODE_VM_NAME}" -- bash -c "if ! docker info 2>/dev/null | grep -q '${ALPHANODE_NEXUS_URL}'; then \
-    echo \"${ALPHANODE_NEXUS_PASSWORD}\" | docker login ${ALPHANODE_NEXUS_URL} -u \"${ALPHANODE_NEXUS_USERNAME}\" --password-stdin --tls-verify=false; \
-  else \
-    echo 'Already logged into Nexus. Skipping.'; \
-  fi"
-
   # --- Execute post-install script inside the VM ---
   print_info "Executing post-install-alphanode.sh..."
   multipass exec "${ALPHANODE_VM_NAME}" -- bash "${ALPHANODE_MOUNT_PATH}/post-install-alphanode.sh"
@@ -130,6 +115,7 @@ case "${1:-}" in
   start)
     start_alphanode
     start_cluster
+    update_hosts_entries
     ;;
   stop)
     stop_alphanode
@@ -139,6 +125,7 @@ case "${1:-}" in
     delete_alphanode
     delete_cluster
     multipass purge
+    update_hosts_entries
     print_success "All VMs deleted and data purged."
     ;;
   *)
