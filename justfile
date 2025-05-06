@@ -34,7 +34,7 @@ status:
 # Connect commands to connect to each VM
 connect:
   @echo "Available SSH commands:"
-  @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%-20s -> ssh ubuntu@%s\n", $1, $1) }'
+  @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%-20s -> ssh ubuntu@%-15s (IP: %s)\n", $1, $1, $3) }'
   @echo
   @echo "Available HTTP endpoints on alphanode:"
   @echo "egw-proxy    -> curl -s -o /dev/null -w \"%{http_code}\\n\" http://alphanode"
