@@ -158,10 +158,15 @@ function update_hosts_entries() {
 
   echo "$END_MARKER" >> "$TMP_FILE"
 
-  # Remove all old blocks robustly (including nested/repeated markers)
-  while grep -q "$START_MARKER" /etc/hosts; do
-    sudo sed -i "/$START_MARKER/,/$END_MARKER/d" /etc/hosts
-  done
+  # Remove all old blocks robustly (including nested/repeated markers) using awk
+  TMP_CLEANED=$(mktemp)
+  awk '
+    /### Entries for multipass based pratexo demo \[START\] ###/ { inblock=1; next }
+    /### Entries for multipass based pratexo demo \[END\] ###/   { inblock=0; next }
+    !inblock
+  ' /etc/hosts > "$TMP_CLEANED"
+  sudo cp "$TMP_CLEANED" /etc/hosts
+  rm "$TMP_CLEANED"
 
   # Only append if there is at least one host between the markers
   if grep -v "$START_MARKER" "$TMP_FILE" | grep -v "$END_MARKER" | grep -q '.'; then
