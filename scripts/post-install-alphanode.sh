@@ -20,7 +20,7 @@ else
 fi
 
 echo "Docker login for Nexus..."
-echo "${ALPHANODE_NEXUS_PASSWORD}" | docker login "${ALPHANODE_NEXUS_URL}" -u "${ALPHANODE_NEXUS_USERNAME}" --password-stdin --tls-verify=false
+echo "${ALPHANODE_NEXUS_PASSWORD}" | docker login "${ALPHANODE_NEXUS_URL}" -u "${ALPHANODE_NEXUS_USERNAME}" --password-stdin
 
 
 # Pull and start the docker-compose services
