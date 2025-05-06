@@ -43,18 +43,20 @@ function start_alphanode() {
     print_info "Source directory already mounted. Skipping mount..."
   fi
 
-  if ! multipass exec "${ALPHANODE_VM_NAME}" -- test -f "${ALPHANODE_GCLOUD_CONFIG}/application_default_credentials.json"; then
-    print_info "Copying GCP credentials into VM..."
-    multipass exec "${ALPHANODE_VM_NAME}" -- mkdir -p "${ALPHANODE_GCLOUD_CONFIG}"
-    mkdir -p ./tmp/gcloud
-    cp -r "${LOCAL_GCLOUD_CONFIG}"/* ./tmp/gcloud/
-    chmod -R u+rwX ./tmp/gcloud/
-    multipass transfer --recursive ./tmp/gcloud/* "${ALPHANODE_VM_NAME}:${ALPHANODE_GCLOUD_CONFIG}/"
-    multipass exec "${ALPHANODE_VM_NAME}" -- sudo chown -R ubuntu:ubuntu "${ALPHANODE_GCLOUD_CONFIG}"
-    rm -rf ./tmp/gcloud
-  else
-    print_info "GCP credentials already present in VM. Skipping copy..."
-  fi
+  print_info "Ensuring Docker is configured for insecure Nexus registry..."
+  multipass exec "${ALPHANODE_VM_NAME}" -- bash -c "if ! grep -q '${ALPHANODE_NEXUS_URL}' /etc/docker/daemon.json 2>/dev/null; then \
+    echo '{\"insecure-registries\": [\"${ALPHANODE_NEXUS_URL}\"]}' | sudo tee /etc/docker/daemon.json; \
+    sudo systemctl restart docker; \
+  else \
+    echo 'Docker already configured for insecure registry. Skipping.'; \
+  fi"
+
+  print_info "Checking Docker login for Nexus..."
+  multipass exec "${ALPHANODE_VM_NAME}" -- bash -c "if ! docker info 2>/dev/null | grep -q '${ALPHANODE_NEXUS_URL}'; then \
+    echo \"${ALPHANODE_NEXUS_PASSWORD}\" | docker login ${ALPHANODE_NEXUS_URL} -u \"${ALPHANODE_NEXUS_USERNAME}\" --password-stdin --tls-verify=false; \
+  else \
+    echo 'Already logged into Nexus. Skipping.'; \
+  fi"
 
   # --- Execute post-install script inside the VM ---
   print_info "Executing post-install-alphanode.sh..."

@@ -8,8 +8,9 @@ export ALPHANODE_VM_CPUS=1
 export ALPHANODE_VM_IMAGE="24.04"
 
 export ALPHANODE_MOUNT_PATH="/home/ubuntu/pratexo"
-export ALPHANODE_GCLOUD_CONFIG="/home/ubuntu/.config/gcloud"
-export LOCAL_GCLOUD_CONFIG="${HOME}/.config/gcloud"
+export ALPHANODE_NEXUS_URL="pratexonexus.pratexo.com"
+export ALPHANODE_NEXUS_USERNAME="bartvanbos"
+export ALPHANODE_NEXUS_PASSWORD="wfnreosroFKLEID136"
 
 # # Configuration for pratexo clusternodes (2 nodes)
 # export CLUSTER_VM_NAMES=("clusternode1" "clusternode2")
