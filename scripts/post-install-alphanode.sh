@@ -19,12 +19,9 @@ else
   echo "Docker already configured for insecure registry. Skipping."
 fi
 
-echo "Checking Docker login for Nexus..."
-if ! docker info 2>/dev/null | grep -q "${ALPHANODE_NEXUS_URL}"; then
-  echo "${ALPHANODE_NEXUS_PASSWORD}" | docker login "${ALPHANODE_NEXUS_URL}" -u "${ALPHANODE_NEXUS_USERNAME}" --password-stdin --tls-verify=false
-else
-  echo "Already logged into Nexus. Skipping."
-fi
+echo "Docker login for Nexus..."
+echo "${ALPHANODE_NEXUS_PASSWORD}" | docker login "${ALPHANODE_NEXUS_URL}" -u "${ALPHANODE_NEXUS_USERNAME}" --password-stdin --tls-verify=false
+
 
 # Pull and start the docker-compose services
 cd "${SCRIPTS_DIR}/docker-compose"
