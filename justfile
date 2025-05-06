@@ -31,7 +31,21 @@ status:
   @echo "Pratexo demo environment status:"
   multipass list
 
-# SSH commands to connect to each VM
-ssh:
+# Connect commands to connect to each VM
+connect:
   @echo "Available SSH commands:"
-  @multipass list --format csv | tail -n +2 | awk -F, '/Running/ && $3 ~ /^[0-9.]+$/ { printf("%-20s -> ssh ubuntu@%s\n", $1, $3) }'
+  @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%-20s -> ssh ubuntu@%s\n", $1, $1) }'
+  @echo
+  @echo "Available HTTP endpoints on alphanode:"
+  @echo "egw-proxy    -> curl -s -o /dev/null -w \"%{http_code}\\n\" http://alphanode"
+  @echo "egwd         -> curl -s -o /dev/null -w \"%{http_code}\\n\" http://alphanode:8080"
+  @echo "egw          -> curl -s -o /dev/null -w \"%{http_code}\\n\" http://alphanode:5014"
+  @echo "egw-mongo    -> curl -s -o /dev/null -w \"%{http_code}\\n\" http://alphanode:27017"
+
+# Forward ports from alphanode to your public interface
+forward:
+  @echo "Run the following commands in separate terminals to forward ports from alphanode to your public interface:"
+  @echo "egw-proxy    -> sudo socat TCP-LISTEN:10080,fork TCP:alphanode:80"
+  @echo "egwd         -> sudo socat TCP-LISTEN:18080,fork TCP:alphanode:8080"
+  @echo "egw          -> sudo socat TCP-LISTEN:15014,fork TCP:alphanode:5014"
+  @echo "egw-mongo    -> sudo socat TCP-LISTEN:27018,fork TCP:alphanode:27017"
