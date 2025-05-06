@@ -137,18 +137,22 @@ function update_hosts_entries() {
   echo "$START_MARKER" > "$TMP_FILE"
 
   # Alphanode entry
-  local ALPHA_IP
-  ALPHA_IP=$(multipass info "${ALPHANODE_VM_NAME}" | awk '/IPv4/ { print $2 }')
-  if [ -n "$ALPHA_IP" ]; then
-    echo "$ALPHA_IP	${ALPHANODE_VM_NAME}" >> "$TMP_FILE"
+  if multipass info "${ALPHANODE_VM_NAME}" &>/dev/null; then
+    local ALPHA_IP
+    ALPHA_IP=$(multipass info "${ALPHANODE_VM_NAME}" | awk '/IPv4/ { print $2 }')
+    if [ -n "$ALPHA_IP" ]; then
+      echo "$ALPHA_IP	${ALPHANODE_VM_NAME}" >> "$TMP_FILE"
+    fi
   fi
 
   # Cluster nodes
   for NAME in "${CLUSTER_VM_NAMES[@]}"; do
-    local CLUSTER_IP
-    CLUSTER_IP=$(multipass info "$NAME" | awk '/IPv4/ { print $2 }')
-    if [ -n "$CLUSTER_IP" ]; then
-      echo "$CLUSTER_IP	$NAME" >> "$TMP_FILE"
+    if multipass info "$NAME" &>/dev/null; then
+      local CLUSTER_IP
+      CLUSTER_IP=$(multipass info "$NAME" | awk '/IPv4/ { print $2 }')
+      if [ -n "$CLUSTER_IP" ]; then
+        echo "$CLUSTER_IP	$NAME" >> "$TMP_FILE"
+      fi
     fi
   done
 
@@ -174,10 +178,10 @@ case "${1:-}" in
     stop_cluster
     ;;
   delete)
+    update_hosts_entries
     delete_alphanode
     delete_cluster
     multipass purge
-    update_hosts_entries
     print_success "All VMs deleted and data purged."
     ;;
   *)
