@@ -37,7 +37,7 @@ connect:
   @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%-20s -> ssh ubuntu@%-15s (IP: %s)\n", $1, $1, $3) }'
 
 # Curl commands to make http calls to each service on the alphanode
-connect:
+curl:
   @echo "Available HTTP endpoints on alphanode:"
   @echo "egw-proxy    -> curl -s -o /dev/null -w \"%{http_code}\\n\" http://alphanode"
   @echo "egwd         -> curl -s -o /dev/null -w \"%{http_code}\\n\" http://alphanode:8080"
