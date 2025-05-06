@@ -125,68 +125,11 @@ function delete_cluster() {
   print_success "Clusternode VMs deleted and data purged."
 }
 
-#######################################
-# Updates /etc/hosts with the IP addresses of the VMs.
-#######################################
-function update_hosts_entries() {
-  local START_MARKER="### Entries for multipass based pratexo demo [START] ###"
-  local END_MARKER="### Entries for multipass based pratexo demo [END] ###"
-  local TMP_FILE
-  TMP_FILE=$(mktemp)
-
-  {
-    echo "$START_MARKER"
-
-    # Alphanode entry
-    if multipass info "${ALPHANODE_VM_NAME}" &>/dev/null; then
-      local ALPHA_IP
-      ALPHA_IP=$(multipass info "${ALPHANODE_VM_NAME}" | awk '/IPv4/ { print $2 }')
-      if [ -n "$ALPHA_IP" ]; then
-        echo "$ALPHA_IP	${ALPHANODE_VM_NAME}"
-      fi
-    fi
-
-    # Cluster nodes
-    for NAME in "${CLUSTER_VM_NAMES[@]}"; do
-      if multipass info "$NAME" &>/dev/null; then
-        local CLUSTER_IP
-        CLUSTER_IP=$(multipass info "$NAME" | awk '/IPv4/ { print $2 }')
-        if [ -n "$CLUSTER_IP" ]; then
-          echo "$CLUSTER_IP	$NAME"
-        fi
-      fi
-    done
-
-    echo "$END_MARKER"
-  } > "$TMP_FILE"
-
-  # Remove all old blocks robustly (including nested/repeated markers) using awk
-  TMP_CLEANED=$(mktemp)
-  awk '
-    /### Entries for multipass based pratexo demo \[START\] ###/ { inblock=1; next }
-    /### Entries for multipass based pratexo demo \[END\] ###/   { inblock=0; next }
-    !inblock
-  ' /etc/hosts > "$TMP_CLEANED"
-  sudo cp "$TMP_CLEANED" /etc/hosts
-  rm "$TMP_CLEANED"
-
-  # Only append if there is at least one host between the markers
-  if awk "!/^$START_MARKER\$|^$END_MARKER\$|^[[:space:]]*\$/" "$TMP_FILE" | grep -q '.'; then
-    sudo tee -a /etc/hosts < "$TMP_FILE" > /dev/null
-    print_success "Hostfile /etc/hosts updated with VM entries."
-  else
-    print_info "No active VMs found. Removed old entries block from /etc/hosts."
-  fi
-
-  rm "$TMP_FILE"
-}
-
 # --- Command Dispatcher ---
 case "${1:-}" in
   start)
     start_alphanode
     start_cluster
-    update_hosts_entries
     ;;
   stop)
     stop_alphanode
@@ -196,7 +139,6 @@ case "${1:-}" in
     delete_alphanode
     delete_cluster
     multipass purge
-    update_hosts_entries
     print_success "All VMs deleted and data purged."
     ;;
   *)

@@ -60,3 +60,8 @@ logs:
   @echo "egw-proxy    -> multipass exec alphanode -- docker logs -f egw-proxy"
   @echo "egwd         -> multipass exec alphanode -- docker logs -f egwd"
   @echo "egw-mongo    -> multipass exec alphanode -- docker logs -f egw-mongo"
+
+# Show suggested /etc/hosts entries for manual copy-paste
+hosts:
+  @echo "Suggested /etc/hosts entries:"
+  @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%s\t%s\n", $3, $1) }'
