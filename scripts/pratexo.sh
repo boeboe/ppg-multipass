@@ -169,7 +169,7 @@ function update_hosts_entries() {
   rm "$TMP_CLEANED"
 
   # Only append if there is at least one host between the markers
-  if grep -v "$START_MARKER" "$TMP_FILE" | grep -v "$END_MARKER" | grep -q '.'; then
+  if awk "!/^$START_MARKER\$|^$END_MARKER\$|^[[:space:]]*\$/" "$TMP_FILE" | grep -q '.'; then
     sudo tee -a /etc/hosts < "$TMP_FILE" > /dev/null
     print_success "Hostfile /etc/hosts updated with VM entries."
   else
