@@ -12,8 +12,8 @@ services:
       timeout: 5s
       retries: 5
     volumes:
-      - ./mongo-volume:/data/db
-      - ./logs/egw-mongo:/var/log/mongodb
+      - mongo-data:/data/db
+      - mongo-logs:/var/log/mongodb
     ports:
       - '27017:27017'
 
@@ -26,8 +26,8 @@ services:
       NODE_CONFIG_ENV: egw-config
       LOG_DIR: /log
     volumes:
-      - ./logs/egw:/usr/src/app/log
-      - ./files/egw:/usr/src/app/files
+      - egw-logs:/usr/src/app/log
+      - egw-files:/usr/src/app/files
     ports:
       - '5014:5014'
     depends_on:
@@ -38,7 +38,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-        
 
   nginx:
     image: nginx:alpine
@@ -50,7 +49,7 @@ services:
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./certs:/etc/nginx/certs:ro
-      - ./logs/egw-proxy:/var/log/nginx
+      - nginx-logs:/var/log/nginx
     depends_on:
       - egw
     healthcheck:
@@ -76,8 +75,8 @@ services:
       - ./certs/client-icc.crt:/etc/ssl/certs/client.crt:ro
       - ./certs/client-icc.key:/etc/ssl/private/client.key:ro
       - ./certs/ca-certificate-chain.crt:/etc/ssl/certs/ca-certificate-chain.crt:ro
-      - ./logs/icc:/app/log
-      - ./files/icc:/app/wrk
+      - icc-logs:/app/log
+      - icc-files:/app/wrk
     depends_on:
       - nginx
     healthcheck:
@@ -106,7 +105,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./files/egwd:/app/tgz
+      - egwd-files:/app/tgz
       - ./certs/client-egwd.crt:/etc/ssl/certs/client.crt:ro
       - ./certs/client-egwd.key:/etc/ssl/private/client.key:ro
       - ./certs/ca-certificate-chain.crt:/etc/ssl/certs/ca-certificate-chain.crt:ro
@@ -117,3 +116,13 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+volumes:
+  mongo-data:
+  mongo-logs:
+  egw-logs:
+  egw-files:
+  nginx-logs:
+  icc-logs:
+  icc-files:
+  egwd-files:
