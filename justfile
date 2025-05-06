@@ -31,11 +31,13 @@ status:
   @echo "Pratexo demo environment status:"
   multipass list
 
-# Connect commands to connect to each VM
+# SSH commands to connect to each VM
 connect:
   @echo "Available SSH commands:"
   @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%-20s -> ssh ubuntu@%-15s (IP: %s)\n", $1, $1, $3) }'
-  @echo
+
+# Curl commands to make http calls to each service on the alphanode
+connect:
   @echo "Available HTTP endpoints on alphanode:"
   @echo "egw-proxy    -> curl -s -o /dev/null -w \"%{http_code}\\n\" http://alphanode"
   @echo "egwd         -> curl -s -o /dev/null -w \"%{http_code}\\n\" http://alphanode:8080"
@@ -49,3 +51,12 @@ forward:
   @echo "egwd         -> sudo socat TCP-LISTEN:18080,fork TCP:alphanode:8080"
   @echo "egw          -> sudo socat TCP-LISTEN:15014,fork TCP:alphanode:5014"
   @echo "egw-mongo    -> sudo socat TCP-LISTEN:27018,fork TCP:alphanode:27017"
+
+# Show docker log tail commands for each service in alphanode
+logs:
+  @echo "To tail logs for each container on alphanode, run:"
+  @echo "icc          -> multipass exec alphanode -- docker logs -f icc"
+  @echo "egw          -> multipass exec alphanode -- docker logs -f egw"
+  @echo "egw-proxy    -> multipass exec alphanode -- docker logs -f egw-proxy"
+  @echo "egwd         -> multipass exec alphanode -- docker logs -f egwd"
+  @echo "egw-mongo    -> multipass exec alphanode -- docker logs -f egw-mongo"
