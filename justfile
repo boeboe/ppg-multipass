@@ -32,7 +32,7 @@ status:
   multipass list
 
 # SSH commands to connect to each VM
-connect:
+ssh:
   @echo "Available SSH commands:"
   @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%-20s -> ssh ubuntu@%-15s (IP: %s)\n", $1, $1, $3) }'
 
