@@ -159,7 +159,7 @@ function update_hosts_entries() {
   echo "$END_MARKER" >> "$TMP_FILE"
 
   # Remove old block
-  sudo sed -i "/$START_MARKER/,/$END_MARKER/d" /etc/hosts
+  sudo sed -i "/$START_MARKER/,/$END_MARKER/{d;}" /etc/hosts
 
   # Only append if there is at least one host between the markers
   if grep -v "$START_MARKER" "$TMP_FILE" | grep -v "$END_MARKER" | grep -q '.'; then
@@ -184,10 +184,10 @@ case "${1:-}" in
     stop_cluster
     ;;
   delete)
-    update_hosts_entries
     delete_alphanode
     delete_cluster
     multipass purge
+    update_hosts_entries
     print_success "All VMs deleted and data purged."
     ;;
   *)
