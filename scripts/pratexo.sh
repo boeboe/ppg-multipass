@@ -171,7 +171,7 @@ function update_hosts_entries() {
   # Only append if there is at least one host between the markers
   if grep -v "$START_MARKER" "$TMP_FILE" | grep -v "$END_MARKER" | grep -q '.'; then
     sudo tee -a /etc/hosts < "$TMP_FILE" > /dev/null
-    print_success "/etc/hosts updated with VM entries."
+    print_success "Hostfile /etc/hosts updated with VM entries."
   else
     print_info "No active VMs found. Removed old entries block from /etc/hosts."
   fi
