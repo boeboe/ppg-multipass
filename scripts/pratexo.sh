@@ -123,11 +123,49 @@ function delete_cluster() {
   print_success "Clusternode VMs deleted and data purged."
 }
 
+#######################################
+# Updates /etc/hosts with the IP addresses of the VMs.
+#######################################
+function update_hosts_entries() {
+  local START_MARKER="### Entries for multipass based pratexo demo [START] ###"
+  local END_MARKER="### Entries for multipass based pratexo demo [END] ###"
+  local TMP_FILE
+  TMP_FILE=$(mktemp)
+
+  echo "$START_MARKER" > "$TMP_FILE"
+
+  # Alphanode entry
+  local ALPHA_IP
+  ALPHA_IP=$(multipass info "${ALPHANODE_VM_NAME}" | awk '/IPv4/ { print $2 }')
+  if [ -n "$ALPHA_IP" ]; then
+    echo "$ALPHA_IP	${ALPHANODE_VM_NAME}" >> "$TMP_FILE"
+  fi
+
+  # Cluster nodes
+  for NAME in "${CLUSTER_VM_NAMES[@]}"; do
+    local CLUSTER_IP
+    CLUSTER_IP=$(multipass info "$NAME" | awk '/IPv4/ { print $2 }')
+    if [ -n "$CLUSTER_IP" ]; then
+      echo "$CLUSTER_IP	$NAME" >> "$TMP_FILE"
+    fi
+  done
+
+  echo "$END_MARKER" >> "$TMP_FILE"
+
+  # Update /etc/hosts (requires sudo)
+  sudo sed -i "/$START_MARKER/,/$END_MARKER/d" /etc/hosts
+  sudo tee -a /etc/hosts < "$TMP_FILE" > /dev/null
+
+  rm "$TMP_FILE"
+  print_success "/etc/hosts updated with VM entries."
+}
+
 # --- Command Dispatcher ---
 case "${1:-}" in
   start)
     start_alphanode
     start_cluster
+    update_hosts_entries
     ;;
   stop)
     stop_alphanode
@@ -137,6 +175,7 @@ case "${1:-}" in
     delete_alphanode
     delete_cluster
     multipass purge
+    update_hosts_entries
     print_success "All VMs deleted and data purged."
     ;;
   *)
