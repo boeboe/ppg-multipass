@@ -134,29 +134,31 @@ function update_hosts_entries() {
   local TMP_FILE
   TMP_FILE=$(mktemp)
 
-  echo "$START_MARKER" > "$TMP_FILE"
+  {
+    echo "$START_MARKER"
 
-  # Alphanode entry
-  if multipass info "${ALPHANODE_VM_NAME}" &>/dev/null; then
-    local ALPHA_IP
-    ALPHA_IP=$(multipass info "${ALPHANODE_VM_NAME}" | awk '/IPv4/ { print $2 }')
-    if [ -n "$ALPHA_IP" ]; then
-      echo "$ALPHA_IP	${ALPHANODE_VM_NAME}" >> "$TMP_FILE"
-    fi
-  fi
-
-  # Cluster nodes
-  for NAME in "${CLUSTER_VM_NAMES[@]}"; do
-    if multipass info "$NAME" &>/dev/null; then
-      local CLUSTER_IP
-      CLUSTER_IP=$(multipass info "$NAME" | awk '/IPv4/ { print $2 }')
-      if [ -n "$CLUSTER_IP" ]; then
-        echo "$CLUSTER_IP	$NAME" >> "$TMP_FILE"
+    # Alphanode entry
+    if multipass info "${ALPHANODE_VM_NAME}" &>/dev/null; then
+      local ALPHA_IP
+      ALPHA_IP=$(multipass info "${ALPHANODE_VM_NAME}" | awk '/IPv4/ { print $2 }')
+      if [ -n "$ALPHA_IP" ]; then
+        echo "$ALPHA_IP	${ALPHANODE_VM_NAME}"
       fi
     fi
-  done
 
-  echo "$END_MARKER" >> "$TMP_FILE"
+    # Cluster nodes
+    for NAME in "${CLUSTER_VM_NAMES[@]}"; do
+      if multipass info "$NAME" &>/dev/null; then
+        local CLUSTER_IP
+        CLUSTER_IP=$(multipass info "$NAME" | awk '/IPv4/ { print $2 }')
+        if [ -n "$CLUSTER_IP" ]; then
+          echo "$CLUSTER_IP	$NAME"
+        fi
+      fi
+    done
+
+    echo "$END_MARKER"
+  } > "$TMP_FILE"
 
   # Remove all old blocks robustly (including nested/repeated markers) using awk
   TMP_CLEANED=$(mktemp)
