@@ -24,7 +24,6 @@ stop:
 # Delete Pratexo demo environment
 delete:
   @echo "Deleting Pratexo demo environment..."
-  update_hosts_entries
   ./scripts/pratexo.sh delete
 
 # Get status of Pratexo demo environment
