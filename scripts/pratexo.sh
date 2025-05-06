@@ -158,8 +158,8 @@ function update_hosts_entries() {
 
   echo "$END_MARKER" >> "$TMP_FILE"
 
-  # Remove old block
-  sudo sed -i "/$START_MARKER/,/$END_MARKER/{d;}" /etc/hosts
+  # Remove all old blocks
+  sudo awk "/$START_MARKER/ {inblock=1; next} /$END_MARKER/ {inblock=0; next} !inblock" /etc/hosts | sudo tee /etc/hosts.tmp > /dev/null && sudo mv /etc/hosts.tmp /etc/hosts
 
   # Only append if there is at least one host between the markers
   if grep -v "$START_MARKER" "$TMP_FILE" | grep -v "$END_MARKER" | grep -q '.'; then
