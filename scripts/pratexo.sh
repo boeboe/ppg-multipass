@@ -115,7 +115,6 @@ case "${1:-}" in
   start)
     start_alphanode
     start_cluster
-    update_hosts_entries
     ;;
   stop)
     stop_alphanode
@@ -125,7 +124,6 @@ case "${1:-}" in
     delete_alphanode
     delete_cluster
     multipass purge
-    update_hosts_entries
     print_success "All VMs deleted and data purged."
     ;;
   *)
