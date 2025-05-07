@@ -134,7 +134,7 @@ function patch_clusternodes() {
   fi
 
   export NEXUS_USERNAME NEXUS_PASSWORD NEXUS_DOCKER_URL MARKER_TEXT
-  envsubst < "${template_file}" > "${output_file}"
+  envsubst "$(env | cut -d= -f1 | sed 's/^/\${/;s/$/}/')" < "${template_file}" > "${output_file}"
   print_success "Containerd nexus configuration generated at '${output_file}'."
 
   for name in "${CLUSTER_VM_NAMES[@]}"; do
