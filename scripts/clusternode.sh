@@ -125,7 +125,7 @@ function patch_clusternodes() {
   print_info "Generating containerd nexus configuration..."
   local template_file="${SCRIPTS_DIR}/templates/containerd-template.toml"
   local output_file="${OUTPUT_DIR}/hosts.toml"
-  local containerd_config_dir="/var/snap/microk8s/common/var/lib/containerd/io.containerd.grpc.v1.cri/hosts/${NEXUS_DOCKER_URL}"
+  local containerd_config_dir="/var/snap/microk8s/current/args/certs.d/${NEXUS_DOCKER_URL}"
 
   if [[ ! -f "${template_file}" ]]; then
     print_error "Template file '${template_file}' not found."
@@ -140,7 +140,7 @@ function patch_clusternodes() {
     multipass exec "${name}" -- bash -c  "sudo mkdir -p ${containerd_config_dir}"
     multipass transfer "${output_file}" "${name}:/tmp/hosts.toml"
     multipass exec "${name}" -- bash -c "sudo mv /tmp/hosts.toml ${containerd_config_dir}/hosts.toml"
-    multipass exec "${name}" -- bash -c "sudo chmod 644 ${containerd_config_dir}/hosts.toml"
+    multipass exec "${name}" -- bash -c "sudo chown -R root:microk8s ${containerd_config_dir}"
     multipass exec "${name}" -- bash -c "sudo systemctl restart snap.microk8s.daemon-containerd"
   done
   print_success "Containerd nexus configuration applied to clusternode VMs."

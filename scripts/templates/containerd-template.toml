@@ -1,9 +1,9 @@
-[plugins."io.containerd.grpc.v1.cri".registry.mirrors."${NEXUS_DOCKER_URL}"]
-  endpoint = ["https://${NEXUS_DOCKER_URL}"]
+server = "https://${NEXUS_DOCKER_URL}"
 
-[plugins."io.containerd.grpc.v1.cri".registry.configs."${NEXUS_DOCKER_URL}".tls]
-  insecure_skip_verify = true
+[host."https://${NEXUS_DOCKER_URL}"]
+  capabilities = ["pull", "resolve"]
+  skip_verify = true
 
-[plugins."io.containerd.grpc.v1.cri".registry.configs."${NEXUS_DOCKER_URL}".auth]
+[host."https://${NEXUS_DOCKER_URL}".auth]
   username = "${NEXUS_USERNAME}"
   password = "${NEXUS_PASSWORD}"
