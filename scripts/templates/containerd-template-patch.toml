@@ -1,9 +1,0 @@
-
-  # ${MARKER_TEXT}
-  [plugins."io.containerd.grpc.v1.cri".registry.configs."${NEXUS_DOCKER_URL}".tls]
-    insecure_skip_verify = true
-
-  # ${MARKER_TEXT}
-  [plugins."io.containerd.grpc.v1.cri".registry.configs."${NEXUS_DOCKER_URL}".auth]
-    username = "${NEXUS_USERNAME}"
-    password = "${NEXUS_PASSWORD}"
