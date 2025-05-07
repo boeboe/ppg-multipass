@@ -72,9 +72,17 @@ function launch_vm() {
 #######################################
 function stop_vm() {
   local NAME="$1"
+  local STATE
+
   if multipass info "${NAME}" &> /dev/null; then
-    print_info "Stopping ${NAME}..."
-    multipass stop "${NAME}"
+    STATE=$(multipass info "${NAME}" | awk -F': ' '/State/ { print $2 }' | xargs)
+
+    if [[ "$STATE" == "Running" ]]; then
+      print_info "Stopping ${NAME}..."
+      multipass stop "${NAME}"
+    else
+      print_warning "${NAME} is in state '${STATE}'. Skipping stop."
+    fi
   else
     print_warning "${NAME} does not exist. Skipping..."
   fi
@@ -85,11 +93,19 @@ function stop_vm() {
 #######################################
 function delete_vm() {
   local NAME="$1"
+  local STATE
+
   if multipass info "${NAME}" &> /dev/null; then
-    print_info "Stopping ${NAME}..."
-    multipass stop "${NAME}"
-    print_info "Deleting ${NAME}..."
-    multipass delete "${NAME}"
+    STATE=$(multipass info "${NAME}" | awk -F': ' '/State/ { print $2 }' | xargs)
+
+    if [[ "$STATE" == "Deleted" ]]; then
+      print_warning "${NAME} is already marked as deleted. Will be purged."
+    else
+      print_info "Stopping ${NAME}..."
+      multipass stop "${NAME}" || true
+      print_info "Deleting ${NAME}..."
+      multipass delete "${NAME}" || true
+    fi
   else
     print_warning "${NAME} does not exist. Skipping..."
   fi
