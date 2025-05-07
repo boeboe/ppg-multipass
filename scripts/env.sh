@@ -52,7 +52,7 @@ case "${CLUSTER_CONFIG}" in
   singlenode)
     export CLUSTER_VM_NAMES=("clusternode1")
     export CLUSTER_VM_MEMORY="16G"
-    export CLUSTER_VM_DISK="60G"
+    export CLUSTER_VM_DISK="100G"
     export CLUSTER_VM_CPUS=6
     export CLUSTER_VM_IMAGE="24.04"
     export CLUSTER_NODEGROUP_NAME="control"
@@ -62,7 +62,7 @@ case "${CLUSTER_CONFIG}" in
   doublenode)
     export CLUSTER_VM_NAMES=("clusternode1" "clusternode2")
     export CLUSTER_VM_MEMORY="8G"
-    export CLUSTER_VM_DISK="30G"
+    export CLUSTER_VM_DISK="80G"
     export CLUSTER_VM_CPUS=3
     export CLUSTER_VM_IMAGE="24.04"
     export CLUSTER_NODEGROUP_NAME="control"
@@ -72,7 +72,7 @@ case "${CLUSTER_CONFIG}" in
   triplenode)
     export CLUSTER_VM_NAMES=("clusternode1" "clusternode2" "clusternode3")
     export CLUSTER_VM_MEMORY="8G"
-    export CLUSTER_VM_DISK="20G"
+    export CLUSTER_VM_DISK="70G"
     export CLUSTER_VM_CPUS=3
     export CLUSTER_VM_IMAGE="24.04"
     export CLUSTER_NODEGROUP_NAME="control"
