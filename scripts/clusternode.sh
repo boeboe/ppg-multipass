@@ -123,7 +123,7 @@ function patch_clusternodes() {
   print_info "Patching clusternode VMs..."
 
   print_info "Generating containerd nexus configuration..."
-  local template_file="${SCRIPTS_DIR}/containerd-template.toml"
+  local template_file="${SCRIPTS_DIR}/templates/containerd-template.toml"
   local output_file="${OUTPUT_DIR}/hosts.toml"
   local containerd_config_dir="/var/snap/microk8s/common/var/lib/containerd/io.containerd.grpc.v1.cri/hosts/${NEXUS_DOCKER_URL}"
 
