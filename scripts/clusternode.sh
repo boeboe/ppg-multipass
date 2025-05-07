@@ -151,6 +151,7 @@ function patch_clusternodes() {
   multipass exec "${name}" -- bash -c  "mkdir -p ${kubectl_config_dir}"
   multipass exec "${name}" -- bash -c  "sudo cp ${microk8s_config_file} ${kubectl_config_dir}/config"
   multipass exec "${name}" -- bash -c  "sudo chown -R ubuntu:ubuntu ${kubectl_config_dir}"
+  multipass exec "${name}" -- bash -c  "sudo usermod -a -G microk8s ubuntu"
   print_success "Kubectl configuration copied on clusternode VMs."
 
   print_success "Clusternode VMs patched."
