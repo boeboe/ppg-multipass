@@ -38,12 +38,6 @@ write_files:
       deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main
 
 runcmd:
-  # Install GCP SDK
-  - curl -s -o /tmp/google.gpg https://packages.cloud.google.com/apt/doc/apt-key.gpg
-  - gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg /tmp/google.gpg
-  - apt-get update
-  - apt-get install -y google-cloud-sdk
-
   # Enable and start Docker
   - usermod -aG docker ubuntu
   - systemctl enable docker

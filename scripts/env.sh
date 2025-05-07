@@ -1,29 +1,82 @@
 #!/usr/bin/env bash
 
-# Configuration for pratexo alphanode
-export ALPHANODE_VM_NAME="alphanode"
-export ALPHANODE_VM_MEMORY="2G"
-export ALPHANODE_VM_DISK="10G"
-export ALPHANODE_VM_CPUS=1
-export ALPHANODE_VM_IMAGE="24.04"
+# General configuration
+export CLUSTER_CONFIG=${CLUSTER_CONFIG:-"SINGLE_NODE"} # SINGLE_NODE, DOUBLE_NODE, TRIPLE_NODE
+export ALPHA_NODE_ENABLED=${ALPHA_NODE_ENABLED:-"true"} # true or false
+export BACKUP_NODE_ENABLED=${BACKUP_NODE_ENABLED:-"false"} # true or false
+export MONITOR_NODE_ENABLED=${MONITOR_NODE_ENABLED:-"false"} # true or false
 
-export ALPHANODE_MOUNT_PATH="/home/ubuntu/pratexo"
-export ALPHANODE_NEXUS_URL="pratexonexus.pratexo.com"
-export ALPHANODE_NEXUS_USERNAME="bartvanbos"
-export ALPHANODE_NEXUS_PASSWORD="wfnreosroFKLEID136"
+export NEXUS_URL="pratexonexus.pratexo.com"
+export NEXUS_USERNAME="bartvanbos"
+export NEXUS_PASSWORD="wfnreosroFKLEID136"
 
-# # Configuration for pratexo clusternodes (2 nodes)
-# export CLUSTER_VM_NAMES=("clusternode1" "clusternode2")
-# export CLUSTER_VM_MEMORY="8G"
-# export CLUSTER_VM_DISK="40G"
-# export CLUSTER_VM_CPUS=3
-# export CLUSTER_VM_IMAGE="24.04"
-# export CLUSTER_NODEGROUP_NAME="control"
+# Check required environment variables
+required_vars=(CLUSTER_CONFIG ALPHA_NODE_ENABLED BACKUP_NODE_ENABLED MONITOR_NODE_ENABLED)
+for var in "${required_vars[@]}"; do
+  if [ -z "${!var}" ]; then
+    echo "Error: Environment variable $var is not set."
+    exit 1
+  fi
+done
 
-# Configuration for pratexo clusternodes (1 node)
-export CLUSTER_VM_NAMES=("clusternode1")
-export CLUSTER_VM_MEMORY="16G"
-export CLUSTER_VM_DISK="100G"
-export CLUSTER_VM_CPUS=6
-export CLUSTER_VM_IMAGE="24.04"
-export CLUSTER_NODEGROUP_NAME="control"
+# Alpha node configuration
+if [ "${ALPHA_NODE_ENABLED}" = "true" ]; then
+  export ALPHA_VM_NAME="alphanode"
+  export ALPHA_VM_MEMORY="2G"
+  export ALPHA_VM_DISK="10G"
+  export ALPHA_VM_CPUS=1
+  export ALPHA_VM_IMAGE="24.04"
+fi
+
+# Monitoring node configuration
+if [ "${MONITOR_NODE_ENABLED}" = "true" ]; then
+  export MONITOR_VM_NAME="monitornode"
+  export MONITOR_VM_MEMORY="2G"
+  export MONITOR_VM_DISK="20G"
+  export MONITOR_VM_CPUS=2
+  export MONITOR_VM_IMAGE="24.04"
+fi
+
+# Backup node configuration
+if [ "${BACKUP_NODE_ENABLED}" = "true" ]; then
+  export BACKUP_VM_NAME="backupnode"
+  export BACKUP_VM_MEMORY="2G"
+  export BACKUP_VM_DISK="20G"
+  export BACKUP_VM_CPUS=2
+  export BACKUP_VM_IMAGE="24.04"
+fi
+
+# Load configuration based on CLUSTER_CONFIG
+case "${CLUSTER_CONFIG}" in
+  SINGLE_NODE)
+    export CLUSTER_VM_NAMES=("clusternode1")
+    export CLUSTER_VM_MEMORY="16G"
+    export CLUSTER_VM_DISK="60G"
+    export CLUSTER_VM_CPUS=6
+    export CLUSTER_VM_IMAGE="24.04"
+    export CLUSTER_NODEGROUP_NAME="control"
+    ;;
+
+  DOUBLE_NODE)
+    export CLUSTER_VM_NAMES=("clusternode1" "clusternode2")
+    export CLUSTER_VM_MEMORY="8G"
+    export CLUSTER_VM_DISK="30G"
+    export CLUSTER_VM_CPUS=3
+    export CLUSTER_VM_IMAGE="24.04"
+    export CLUSTER_NODEGROUP_NAME="control"
+    ;;
+
+  TRIPLE_NODE)
+    export CLUSTER_VM_NAMES=("clusternode1" "clusternode2" "clusternode3")
+    export CLUSTER_VM_MEMORY="8G"
+    export CLUSTER_VM_DISK="20G"
+    export CLUSTER_VM_CPUS=3
+    export CLUSTER_VM_IMAGE="24.04"
+    export CLUSTER_NODEGROUP_NAME="control"
+    ;;
+
+  *)
+    echo "Invalid CLUSTER_CONFIG value: ${CLUSTER_CONFIG}. Allowed values are SINGLE_NODE, DOUBLE_NODE, TRIPLE_NODE."
+    exit 1
+    ;;
+esac

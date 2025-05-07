@@ -70,8 +70,8 @@ services:
       - CERT_PATH=/etc/ssl/certs/client.crt,/etc/ssl/private/client.key
       - VERIFY_SSL=/etc/ssl/certs/ca-certificate-chain.crt
     volumes:
-      - ./config/edge-credent.config:/etc/pratexo/edge-credent.config:ro
-      - ./config/ansible_vault.pass:/etc/ansible/vault.pass:ro
+      - ./icc/edge-credent.config:/etc/pratexo/edge-credent.config:ro
+      - ./icc/ansible_vault.pass:/etc/ansible/vault.pass:ro
       - ~/.ssh/id_rsa:/root/.ssh/id_rsa:ro
       - ~/.ssh/id_rsa.pub:/root/.ssh/id_rsa.pub:ro
       - ./certs/client-icc.crt:/etc/ssl/certs/client.crt:ro
