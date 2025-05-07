@@ -138,7 +138,8 @@ function patch_clusternodes() {
 
   for name in "${CLUSTER_VM_NAMES[@]}"; do
     multipass exec "${name}" -- bash -c  "sudo mkdir -p ${containerd_config_dir}"
-    multipass transfer "${output_file}" "${name}:${containerd_config_dir}/hosts.toml"
+    multipass transfer "${output_file}" "${name}:/tmp/hosts.toml"
+    multipass exec "${name}" -- bash -c "sudo mv /tmp/hosts.toml ${containerd_config_dir}/hosts.toml"
     multipass exec "${name}" -- bash -c "sudo chmod 644 ${containerd_config_dir}/hosts.toml"
     multipass exec "${name}" -- bash -c "sudo systemctl restart snap.microk8s.daemon-containerd"
   done
