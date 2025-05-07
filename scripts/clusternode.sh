@@ -139,7 +139,6 @@ function patch_clusternodes() {
 
   for name in "${CLUSTER_VM_NAMES[@]}"; do
     multipass transfer "${output_file}" "${name}:/tmp/containerd-template-patch.toml"
-    multipass exec "${name}" -- bash -c "sudo cp /tmp/containerd-template-patch.toml ${containerd_config_file}"
     multipass exec "${name}" -- bash -c "if ! grep -q '${MARKER_TEXT}' ${containerd_config_file}; then sudo tee -a ${containerd_config_file} < /tmp/containerd-template-patch.toml > /dev/null; else echo 'Patch already present. Skipping.'; fi"
     multipass exec "${name}" -- bash -c "sudo systemctl restart snap.microk8s.daemon-containerd"
   done
