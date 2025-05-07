@@ -39,7 +39,9 @@ function start_alphanode() {
   print_success "Alphanode ready."
 
   print_info "Copying post installation files to VM..."
-  multipass transfer "${INFRA_DIR}/." "${ALPHA_VM_NAME}:${ALPHA_VM_MOUNT_PATH}/"
+  multipass transfer --recursive \
+    "${INFRA_DIR}/." \
+    "${ALPHA_VM_NAME}:${ALPHA_VM_MOUNT_PATH}/"
 
   print_info "Executing post-install.sh..."
   multipass exec "${ALPHA_VM_NAME}" -- env \
