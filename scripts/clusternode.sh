@@ -112,10 +112,41 @@ function generate_deployment() {
 
   export VM_NODE1_NAME VM_NODE1_IP VM_NODE2_NAME VM_NODE2_IP VM_NODE3_NAME VM_NODE3_IP
   export NEXUS_USERNAME NEXUS_PASSWORD NEXUS_HELM_REPO_URL
-
   envsubst < "${template_file}" > "${output_file}"
   print_success "Deployment configuration generated at '${output_file}'."
 }
+
+#######################################
+# Patches the clusternode VMs.
+#######################################
+function patch_clusternodes() {
+  print_info "Patching clusternode VMs..."
+
+  print_info "Generating containerd nexus configuration..."
+  local template_file="${SCRIPTS_DIR}/containerd-template.toml"
+  local output_file="${OUTPUT_DIR}/hosts.toml"
+  local containerd_config_dir="/var/snap/microk8s/common/var/lib/containerd/io.containerd.grpc.v1.cri/hosts/${NEXUS_DOCKER_URL}"
+
+  if [[ ! -f "${template_file}" ]]; then
+    print_error "Template file '${template_file}' not found."
+    exit 1
+  fi
+
+  export NEXUS_USERNAME NEXUS_PASSWORD NEXUS_DOCKER_URL
+  envsubst < "${template_file}" > "${output_file}"
+  print_success "Containerd nexus configuration generated at '${output_file}'."
+
+  for NAME in "${CLUSTER_VM_NAMES[@]}"; do
+    multipass exec "${NAME}" -- bash -c  "sudo mkdir -p ${containerd_config_dir}"
+    multipass transfer "${NAME}" "${output_file}" "${containerd_config_dir}/hosts.toml"
+    multipass exec "${NAME}" -- bash -c "sudo chmod 644 ${containerd_config_dir}/hosts.toml"
+    multipass exec "${NAME}" -- bash -c "sudo systemctl restart snap.microk8s.daemon-containerd"
+  done
+  print_success "Containerd nexus configuration applied to clusternode VMs."
+
+  print_success "Clusternode VMs patched."
+}
+
 
 # --- Command Dispatcher ---
 case "${1:-}" in
@@ -134,8 +165,11 @@ case "${1:-}" in
   deployment)
     generate_deployment
     ;;
+  patch)
+    patch_clusternodes
+    ;;
   *)
-    echo "Usage: $0 {start|stop|delete|info|deployment}"
+    echo "Usage: $0 {start|stop|delete|info|deployment|patch}"
     exit 1
     ;;
 esac
