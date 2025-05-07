@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 
 # General configuration
-export CLUSTER_CONFIG=${CLUSTER_CONFIG:-"SINGLE_NODE"} # SINGLE_NODE, DOUBLE_NODE, TRIPLE_NODE
+export CLUSTER_CONFIG=${CLUSTER_CONFIG:-"singlenode"} # singlenode, doublenode, triplenode
 export ALPHA_NODE_ENABLED=${ALPHA_NODE_ENABLED:-"true"} # true or false
 export BACKUP_NODE_ENABLED=${BACKUP_NODE_ENABLED:-"false"} # true or false
 export MONITOR_NODE_ENABLED=${MONITOR_NODE_ENABLED:-"false"} # true or false
 
-export NEXUS_URL="pratexonexus.pratexo.com"
+export NEXUS_DOCKER_URL="pratexonexus.pratexo.com"
 export NEXUS_USERNAME="bartvanbos"
 export NEXUS_PASSWORD="wfnreosroFKLEID136"
+export NEXUS_HELM_REPO_URL="https://pratexonexus.pratexo.com/repository/helm"
 
 # Check required environment variables
 required_vars=(CLUSTER_CONFIG ALPHA_NODE_ENABLED BACKUP_NODE_ENABLED MONITOR_NODE_ENABLED)
@@ -48,31 +49,34 @@ fi
 
 # Load configuration based on CLUSTER_CONFIG
 case "${CLUSTER_CONFIG}" in
-  SINGLE_NODE)
+  singlenode)
     export CLUSTER_VM_NAMES=("clusternode1")
     export CLUSTER_VM_MEMORY="16G"
     export CLUSTER_VM_DISK="60G"
     export CLUSTER_VM_CPUS=6
     export CLUSTER_VM_IMAGE="24.04"
     export CLUSTER_NODEGROUP_NAME="control"
+    export CLUSTER_DEPLOYMENT_TEMPLATE="templates/deployment-singlenode.json"
     ;;
 
-  DOUBLE_NODE)
+  doublenode)
     export CLUSTER_VM_NAMES=("clusternode1" "clusternode2")
     export CLUSTER_VM_MEMORY="8G"
     export CLUSTER_VM_DISK="30G"
     export CLUSTER_VM_CPUS=3
     export CLUSTER_VM_IMAGE="24.04"
     export CLUSTER_NODEGROUP_NAME="control"
+    export CLUSTER_DEPLOYMENT_TEMPLATE="templates/deployment-doublenode.json"
     ;;
 
-  TRIPLE_NODE)
+  triplenode)
     export CLUSTER_VM_NAMES=("clusternode1" "clusternode2" "clusternode3")
     export CLUSTER_VM_MEMORY="8G"
     export CLUSTER_VM_DISK="20G"
     export CLUSTER_VM_CPUS=3
     export CLUSTER_VM_IMAGE="24.04"
     export CLUSTER_NODEGROUP_NAME="control"
+    export CLUSTER_DEPLOYMENT_TEMPLATE="templates/deployment-triplenode.json"
     ;;
 
   *)

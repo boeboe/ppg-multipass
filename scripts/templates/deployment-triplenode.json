@@ -1,0 +1,40 @@
+{
+  "definition": {
+    "label": "Deployment Multipass Triple Node",
+    "deploymentCrdtId": "deplcrdt_default_01",
+    "nodegroups": [
+      {
+        "name": "control",
+        "hosts": [
+          {
+            "name": "${VM_NODE1_NAME}",
+            "ip": "${VM_NODE1_IP}"
+          },
+          {
+            "name": "${VM_NODE2_NAME}",
+            "ip": "${VM_NODE2_IP}"
+          },
+          {
+            "name": "${VM_NODE3_NAME}",
+            "ip": "${VM_NODE3_IP}"
+          }
+        ]
+      }
+    ]
+  },
+  "state": {
+    "repoConfig": {
+      "pratexoPublicHelm": {
+        "url": "${NEXUS_HELM_REPO_URL}",
+        "auth": "basic",
+        "tlsVerify": false,
+        "usernameSecret": "PRATEXO_PUBLIC_USERNAME",
+        "passwordSecret": "PRATEXO_PUBLIC_PASSWORD"
+      }
+    },
+    "environmentSecrets": {
+      "PRATEXO_PUBLIC_USERNAME": "${NEXUS_USERNAME}",
+      "PRATEXO_PUBLIC_PASSWORD": "${NEXUS_PASSWORD}"
+    }
+  }
+}

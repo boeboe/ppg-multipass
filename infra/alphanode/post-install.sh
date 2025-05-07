@@ -8,7 +8,7 @@ set -euo pipefail
 echo "Running post-install tasks for alphanode..."
 
 # Check for required environment variables
-required_vars=(NEXUS_URL NEXUS_USERNAME NEXUS_PASSWORD)
+required_vars=(NEXUS_DOCKER_URL NEXUS_USERNAME NEXUS_PASSWORD)
 for var in "${required_vars[@]}"; do
   if [[ -z "${!var:-}" ]]; then
     echo "Error: Required environment variable ${var} is not set." >&2
@@ -20,13 +20,13 @@ done
 
 # Nexus login and image pulling
 echo "Ensuring Docker is configured for insecure Nexus registry..."
-if ! grep -q "${NEXUS_URL}" /etc/docker/daemon.json 2>/dev/null; then
-  echo "{\"insecure-registries\": [\"${NEXUS_URL}\"]}" | sudo tee /etc/docker/daemon.json
+if ! grep -q "${NEXUS_DOCKER_URL}" /etc/docker/daemon.json 2>/dev/null; then
+  echo "{\"insecure-registries\": [\"${NEXUS_DOCKER_URL}\"]}" | sudo tee /etc/docker/daemon.json
   sudo systemctl restart docker
 else
   echo "Docker already configured for insecure registry. Skipping."
 fi
-echo "${NEXUS_PASSWORD}" | docker login "${NEXUS_URL}" -u "${NEXUS_USERNAME}" --password-stdin
+echo "${NEXUS_PASSWORD}" | docker login "${NEXUS_DOCKER_URL}" -u "${NEXUS_USERNAME}" --password-stdin
 
 
 # Pull and start the docker-compose services

@@ -26,6 +26,8 @@ start_alphanode: _prerequisites
 start_clusternodes: _prerequisites
   @echo "Starting clusternodes..."
   ./scripts/clusternode.sh start
+  @echo "Generating cluster deployment configuration..."
+  ./scripts/clusternode.sh deployment
 
 # Stop Pratexo demo environment
 stop: stop_alphanode stop_clusternodes

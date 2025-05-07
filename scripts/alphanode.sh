@@ -45,7 +45,7 @@ function start_alphanode() {
 
   print_info "Executing post-install.sh..."
   multipass exec "${ALPHA_VM_NAME}" -- env \
-    NEXUS_URL="${NEXUS_URL}" \
+    NEXUS_DOCKER_URL="${NEXUS_DOCKER_URL}" \
     NEXUS_USERNAME="${NEXUS_USERNAME}" \
     NEXUS_PASSWORD="${NEXUS_PASSWORD}" \
     bash "${ALPHA_VM_MOUNT_PATH}/post-install.sh"
