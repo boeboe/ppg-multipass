@@ -35,3 +35,4 @@ packages:
 
 runcmd:
   - snap install k9s
+  - ln -s /snap/k9s/current/bin/k9s /snap/bin/k9s
