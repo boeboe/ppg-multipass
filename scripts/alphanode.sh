@@ -38,14 +38,9 @@ function start_alphanode() {
     "${ALPHA_VM_IMAGE}" "${INFRA_DIR}/cloud-init.yml"
   print_success "Alphanode ready."
 
-  if ! multipass info "${ALPHA_VM_NAME}" | grep -q "${ALPHA_VM_MOUNT_PATH}"; then
-    print_info "Mounting local source directory to VM..."
-    multipass mount "${INFRA_DIR}" "${ALPHA_VM_NAME}:${ALPHA_VM_MOUNT_PATH}"
-  else
-    print_info "Source directory already mounted. Skipping mount..."
-  fi
+  print_info "Copying post installation files to VM..."
+  multipass transfer "${INFRA_DIR}/." "${ALPHA_VM_NAME}:${ALPHA_VM_MOUNT_PATH}/"
 
-  # --- Execute post-install script inside the VM ---
   print_info "Executing post-install.sh..."
   multipass exec "${ALPHA_VM_NAME}" -- env \
     NEXUS_URL="${NEXUS_URL}" \
