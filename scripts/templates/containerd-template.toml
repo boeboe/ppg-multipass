@@ -1,9 +1,0 @@
-server = "https://${NEXUS_DOCKER_URL}"
-
-[host."https://${NEXUS_DOCKER_URL}"]
-  capabilities = ["pull", "resolve"]
-  skip_verify = true
-
-  [host."https://${NEXUS_DOCKER_URL}".auth]
-    username = "${NEXUS_USERNAME}"
-    password = "${NEXUS_PASSWORD}"

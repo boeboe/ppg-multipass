@@ -123,24 +123,24 @@ function patch_clusternodes() {
   print_info "Patching clusternode VMs..."
 
   print_info "Generating containerd nexus configuration..."
-  local template_file="${SCRIPTS_DIR}/templates/containerd-template.toml"
-  local output_file="${OUTPUT_DIR}/hosts.toml"
-  local containerd_config_dir="/var/snap/microk8s/current/args/certs.d/${NEXUS_DOCKER_URL}"
+  local template_file="${SCRIPTS_DIR}/templates/containerd-template-patch.toml"
+  local output_file="${OUTPUT_DIR}/containerd-template-patch.toml"
+  local containerd_config_file="/var/snap/microk8s/current/args/containerd-template.toml"
+  local MARKER_TEXT="Patch for nexus repository"
 
   if [[ ! -f "${template_file}" ]]; then
     print_error "Template file '${template_file}' not found."
     exit 1
   fi
 
-  export NEXUS_USERNAME NEXUS_PASSWORD NEXUS_DOCKER_URL
+  export NEXUS_USERNAME NEXUS_PASSWORD NEXUS_DOCKER_URL MARKER_TEXT
   envsubst < "${template_file}" > "${output_file}"
   print_success "Containerd nexus configuration generated at '${output_file}'."
 
   for name in "${CLUSTER_VM_NAMES[@]}"; do
-    multipass exec "${name}" -- bash -c  "sudo mkdir -p ${containerd_config_dir}"
-    multipass transfer "${output_file}" "${name}:/tmp/hosts.toml"
-    multipass exec "${name}" -- bash -c "sudo mv /tmp/hosts.toml ${containerd_config_dir}/hosts.toml"
-    multipass exec "${name}" -- bash -c "sudo chown -R root:microk8s ${containerd_config_dir}"
+    multipass transfer "${output_file}" "${name}:/tmp/containerd-template-patch.toml"
+    multipass exec "${name}" -- bash -c "sudo cp /tmp/containerd-template-patch.toml ${containerd_config_file}"
+    multipass exec "${name}" -- bash -c "if ! grep -q '${MARKER_TEXT}' ${containerd_config_file}; then sudo tee -a ${containerd_config_file} < /tmp/containerd-template-patch.toml > /dev/null; else echo 'Patch already present. Skipping.'; fi"
     multipass exec "${name}" -- bash -c "sudo systemctl restart snap.microk8s.daemon-containerd"
   done
   print_success "Containerd nexus configuration applied to clusternode VMs."
