@@ -136,11 +136,11 @@ function patch_clusternodes() {
   envsubst < "${template_file}" > "${output_file}"
   print_success "Containerd nexus configuration generated at '${output_file}'."
 
-  for NAME in "${CLUSTER_VM_NAMES[@]}"; do
-    multipass exec "${NAME}" -- bash -c  "sudo mkdir -p ${containerd_config_dir}"
-    multipass transfer "${NAME}" "${output_file}" "${containerd_config_dir}/hosts.toml"
-    multipass exec "${NAME}" -- bash -c "sudo chmod 644 ${containerd_config_dir}/hosts.toml"
-    multipass exec "${NAME}" -- bash -c "sudo systemctl restart snap.microk8s.daemon-containerd"
+  for name in "${CLUSTER_VM_NAMES[@]}"; do
+    multipass exec "${name}" -- bash -c  "sudo mkdir -p ${containerd_config_dir}"
+    multipass transfer "${output_file}" "${name}:${containerd_config_dir}/hosts.toml"
+    multipass exec "${name}" -- bash -c "sudo chmod 644 ${containerd_config_dir}/hosts.toml"
+    multipass exec "${name}" -- bash -c "sudo systemctl restart snap.microk8s.daemon-containerd"
   done
   print_success "Containerd nexus configuration applied to clusternode VMs."
 
