@@ -48,7 +48,7 @@ stop_clusternodes: _prerequisites
 # Delete Pratexo demo environment
 delete: delete_alphanode delete_clusternodes
   @echo "Purging multpass resources..."
-  @multipass purge --all
+  @multipass purge
   @echo "Pratexo demo environment deleted."
 
 delete_alphanode: _prerequisites
