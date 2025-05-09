@@ -122,30 +122,6 @@ function generate_deployment() {
 function patch_clusternodes() {
   print_info "Patching clusternode VMs..."
 
-  print_info "Generating containerd nexus configuration..."
-  local template_file="${SCRIPTS_DIR}/templates/containerd-template.toml"
-  local output_file="${OUTPUT_DIR}/containerd-template.toml"
-  local containerd_config_file="/var/snap/microk8s/current/args/containerd-template.toml"
-  local MARKER_TEXT="Patch for nexus repository"
-
-  if [[ ! -f "${template_file}" ]]; then
-    print_error "Template file '${template_file}' not found."
-    exit 1
-  fi
-
-  export NEXUS_USERNAME NEXUS_PASSWORD NEXUS_DOCKER_URL MARKER_TEXT
-  envsubst "$(env | cut -d= -f1 | sed 's/^/\${/;s/$/}/')" < "${template_file}" > "${output_file}"
-  print_success "Containerd nexus configuration generated at '${output_file}'."
-
-  for name in "${CLUSTER_VM_NAMES[@]}"; do
-    multipass transfer "${output_file}" "${name}:/tmp/containerd-template.toml"
-    multipass exec "${name}" -- bash -c "sudo cp /tmp/containerd-template.toml ${containerd_config_file}"
-    multipass exec "${name}" -- bash -c "sudo chown root:microk8s ${containerd_config_file}"
-    multipass exec "${name}" -- bash -c "sudo chmod 660 ${containerd_config_file}"
-    multipass exec "${name}" -- bash -c "sudo systemctl restart snap.microk8s.daemon-containerd"
-  done
-  print_success "Containerd nexus configuration applied to clusternode VMs."
-
   print_info "Copying kubectl configuration..."
   local microk8s_config_file="/var/snap/microk8s/current/credentials/client.config"
   local kubectl_config_dir="/home/ubuntu/.kube"

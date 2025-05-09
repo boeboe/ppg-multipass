@@ -6,9 +6,9 @@ export ALPHA_NODE_ENABLED=${ALPHA_NODE_ENABLED:-"true"} # true or false
 export BACKUP_NODE_ENABLED=${BACKUP_NODE_ENABLED:-"false"} # true or false
 export MONITOR_NODE_ENABLED=${MONITOR_NODE_ENABLED:-"false"} # true or false
 
-export NEXUS_DOCKER_URL="pratexonexus.pratexo.com"
 export NEXUS_USERNAME="bartvanbos"
 export NEXUS_PASSWORD="wfnreosroFKLEID136"
+export NEXUS_DOCKER_URL="pratexonexus.pratexo.com"
 export NEXUS_HELM_REPO_URL="https://pratexonexus.pratexo.com/repository/helm"
 export NEXUS_SNAP_REPO_URL="https://pratexonexus.pratexo.com/repository/snap-repo/"
 
