@@ -28,11 +28,18 @@
         "passwordSecret": "PRATEXO_PUBLIC_PASSWORD"
       },
       "pratexoDockerRepo": {
-          "url": "${NEXUS_DOCKER_URL}",
-          "auth": "basic",
-          "tlsVerify": false,
-          "usernameSecret": "PRATEXO_PUBLIC_USERNAME",
-          "passwordSecret": "PRATEXO_PUBLIC_PASSWORD"
+        "url": "${NEXUS_DOCKER_URL}",
+        "auth": "basic",
+        "tlsVerify": false,
+        "usernameSecret": "PRATEXO_PUBLIC_USERNAME",
+        "passwordSecret": "PRATEXO_PUBLIC_PASSWORD"
+      },
+      "pratexoSnapRepo": {
+        "url": "${NEXUS_SNAP_REPO_URL}",
+        "auth": "basic",
+        "tlsVerify": false,
+        "usernameSecret": "PRATEXO_PUBLIC_USERNAME",
+        "passwordSecret": "PRATEXO_PUBLIC_PASSWORD"
       }
     },
     "environmentSecrets": {
