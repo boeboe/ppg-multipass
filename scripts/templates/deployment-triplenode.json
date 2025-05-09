@@ -24,12 +24,19 @@
   },
   "state": {
     "repoConfig": {
-      "pratexoPublicHelm": {
+      "pratexoHelmRepo": {
         "url": "${NEXUS_HELM_REPO_URL}",
         "auth": "basic",
         "tlsVerify": false,
         "usernameSecret": "PRATEXO_PUBLIC_USERNAME",
         "passwordSecret": "PRATEXO_PUBLIC_PASSWORD"
+      },
+      "pratexoDockerRepo": {
+          "url": "${NEXUS_DOCKER_URL}",
+          "auth": "basic",
+          "tlsVerify": false,
+          "usernameSecret": "PRATEXO_PUBLIC_USERNAME",
+          "passwordSecret": "PRATEXO_PUBLIC_PASSWORD"
       }
     },
     "environmentSecrets": {

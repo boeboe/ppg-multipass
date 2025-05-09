@@ -111,7 +111,7 @@ function generate_deployment() {
   esac
 
   export VM_NODE1_NAME VM_NODE1_IP VM_NODE2_NAME VM_NODE2_IP VM_NODE3_NAME VM_NODE3_IP
-  export NEXUS_USERNAME NEXUS_PASSWORD NEXUS_HELM_REPO_URL
+  export NEXUS_USERNAME NEXUS_PASSWORD NEXUS_HELM_REPO_URL NEXUS_DOCKER_URL
   envsubst < "${template_file}" > "${output_file}"
   print_success "Deployment configuration generated at '${output_file}'."
 }
