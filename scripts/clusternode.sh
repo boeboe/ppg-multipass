@@ -121,14 +121,16 @@ function generate_deployment() {
 #######################################
 function patch_clusternodes() {
   print_info "Patching clusternode VMs..."
-
+  
   print_info "Copying kubectl configuration..."
   local microk8s_config_file="/var/snap/microk8s/current/credentials/client.config"
   local kubectl_config_dir="/home/ubuntu/.kube"
-  multipass exec "${name}" -- bash -c  "mkdir -p ${kubectl_config_dir}"
-  multipass exec "${name}" -- bash -c  "sudo cp ${microk8s_config_file} ${kubectl_config_dir}/config"
-  multipass exec "${name}" -- bash -c  "sudo chown -R ubuntu:ubuntu ${kubectl_config_dir}"
-  multipass exec "${name}" -- bash -c  "sudo usermod -a -G microk8s ubuntu"
+  for name in "${CLUSTER_VM_NAMES[@]}"; do
+    multipass exec "${name}" -- bash -c  "mkdir -p ${kubectl_config_dir}"
+    multipass exec "${name}" -- bash -c  "sudo cp ${microk8s_config_file} ${kubectl_config_dir}/config"
+    multipass exec "${name}" -- bash -c  "sudo chown -R ubuntu:ubuntu ${kubectl_config_dir}"
+    multipass exec "${name}" -- bash -c  "sudo usermod -a -G microk8s ubuntu"
+  done
   print_success "Kubectl configuration copied on clusternode VMs."
 
   print_success "Clusternode VMs patched."
