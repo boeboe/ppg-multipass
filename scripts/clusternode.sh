@@ -65,7 +65,7 @@ function info_clusternodes() {
       print_warning "Clusternode VM '${name}' is not running (state: ${state})."
     else
       print_info "Clusternode IP addresses:"
-      ip=$(multipass info "${name}" | awk '/IPv4/ { print $2 }')
+      ip=$(get_ip_vm "${name}")
       print_info "  ${name}: ${ip}"
     fi
   done

@@ -28,6 +28,22 @@ else
 fi
 echo "${NEXUS_PASSWORD}" | docker login "${NEXUS_DOCKER_URL}" -u "${NEXUS_USERNAME}" --password-stdin
 
+# Detect platform
+ARCH=$(uname -m)
+case "${ARCH}" in
+  x86_64)
+    export DOCKER_PLATFORM="linux/amd64"
+    ;;
+  aarch64 | arm64)
+    export DOCKER_PLATFORM="linux/arm64"
+    ;;
+  *)
+    echo "Unsupported architecture: ${ARCH}"
+    exit 1
+    ;;
+esac
+
+echo "Detected platform: ${DOCKER_PLATFORM}"
 
 # Pull and start the docker-compose services
 echo "Pulling and starting Docker Compose services..."

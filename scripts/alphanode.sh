@@ -80,7 +80,7 @@ function info_alphanode() {
   else
     print_info "Alphanode IP address:"
     local ip
-    ip=$(multipass info "${ALPHA_VM_NAME}" | awk '/IPv4/ { print $2 }')
+    ip=$(get_ip_vm "${ALPHA_VM_NAME}")
     print_info "  ${ALPHA_VM_NAME}: ${ip}"
   fi
 }

@@ -110,3 +110,16 @@ function delete_vm() {
     print_warning "${NAME} does not exist. Skipping..."
   fi
 }
+
+# #######################################
+# Returns the IPv4 address of a VM if it is running.
+# #######################################
+function get_ip_vm() {
+  local NAME="$1"
+  local STATE
+
+  STATE=$(multipass info "$NAME" 2>/dev/null | awk -F': ' '/State/ { print $2 }' | xargs)
+  if [[ "$STATE" == "Running" ]]; then
+    multipass info "$NAME" | awk '/IPv4/ { print $2 }'
+  fi
+}

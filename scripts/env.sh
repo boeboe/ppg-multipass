@@ -12,6 +12,10 @@ export NEXUS_DOCKER_URL="pratexonexus.pratexo.com"
 export NEXUS_HELM_REPO_URL="https://pratexonexus.pratexo.com/repository/helm"
 export NEXUS_SNAP_REPO_URL="https://pratexonexus.pratexo.com/repository/snap-repo/"
 
+export TECHNITIUM_BASE_URL="http://192.168.0.135:5380"
+export TECHNITIUM_USERNAME="admin"
+export TECHNITIUM_PASSWORD="pratexo"
+
 # Check required environment variables
 required_vars=(CLUSTER_CONFIG ALPHA_NODE_ENABLED BACKUP_NODE_ENABLED MONITOR_NODE_ENABLED)
 for var in "${required_vars[@]}"; do

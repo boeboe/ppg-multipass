@@ -29,6 +29,10 @@ start_clusternodes: _prerequisites
   @echo "Generating cluster deployment configuration..."
   ./scripts/clusternode.sh deployment
 
+add_dns: _prerequisites
+  @echo "Adding DNS records..."
+  ./scripts/dns.sh add
+
 patch_clusternodes: _prerequisites
   @echo "Patching clusternodes..."
   ./scripts/clusternode.sh patch
@@ -45,6 +49,10 @@ stop_clusternodes: _prerequisites
   @echo "Stopping clusternodes..."
   ./scripts/clusternode.sh stop
 
+stop_dns: _prerequisites
+  @echo "Stopping DNS..."
+  ./scripts/dns.sh stop
+
 # Delete Pratexo demo environment
 delete: delete_alphanode delete_clusternodes
   @echo "Purging multpass resources..."
@@ -59,11 +67,16 @@ delete_clusternodes: _prerequisites
   @echo "Deleting clusternodes..."
   ./scripts/clusternode.sh delete
 
+delete_dns: _prerequisites
+  @echo "Deleting DNS records..."
+  ./scripts/dns.sh delete
+
 # Print status of Pratexo demo environment
 status: _prerequisites
   @echo "Pratexo demo environment status:"
   ./scripts/alphanode.sh info
   ./scripts/clusternode.sh info
+  ./scripts/dns.sh info
 
 # SSH commands to connect to each VM
 ssh: _prerequisites
