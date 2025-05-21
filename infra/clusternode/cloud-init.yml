@@ -34,5 +34,12 @@ packages:
   - traceroute
 
 runcmd:
-  - snap install k9s
-  - ln -s /snap/k9s/current/bin/k9s /snap/bin/k9s
+  - |
+    echo "Installing k9s"
+    ARCH=$(uname -m)
+    if [ "$ARCH" = "x86_64" ]; then ARCH="amd64"; elif [ "$ARCH" = "aarch64" ]; then ARCH="arm64"; else echo "Unsupported architecture: $ARCH"; exit 1; fi
+    curl -Lo /tmp/k9s.tar.gz "https://github.com/derailed/k9s/releases/latest/download/k9s_Linux_${ARCH}.tar.gz"
+    tar xvfz /tmp/k9s.tar.gz -C /tmp
+    chmod +x /tmp/k9s
+    install /tmp/k9s /usr/local/bin/k9s
+    rm -f /tmp/k9s*
