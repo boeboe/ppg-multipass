@@ -61,6 +61,7 @@ function add_dns() {
     "certificatehandler:${clusternode_ip}"
     "certmanager:${clusternode_ip}"
     "token-requester:${clusternode_ip}"
+    "mongodb-headless:${clusternode_ip}"
     "egwd:${alphanode_ip}"
   )
 
