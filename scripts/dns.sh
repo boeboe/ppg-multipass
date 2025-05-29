@@ -50,18 +50,19 @@ function add_dns() {
   fi
 
   local records=(
-    "clickhouse:${clusternode_ip}"
-    "egw:${clusternode_ip}"
-    "keycloak:${clusternode_ip}"
-    "longhorn:${clusternode_ip}"
-    "frontend:${clusternode_ip}"
-    "rabbitmq:${clusternode_ip}"
-    "vault:${clusternode_ip}"
     "backend:${clusternode_ip}"
     "certificatehandler:${clusternode_ip}"
     "certmanager:${clusternode_ip}"
-    "token-requester:${clusternode_ip}"
+    "clickhouse:${clusternode_ip}"
+    "egw:${clusternode_ip}"
+    "frontend:${clusternode_ip}"
+    "keycloak:${clusternode_ip}"
+    "longhorn:${clusternode_ip}"
+    "minio:${clusternode_ip}"
     "mongodb-headless:${clusternode_ip}"
+    "rabbitmq:${clusternode_ip}"
+    "token-requester:${clusternode_ip}"
+    "vault:${clusternode_ip}"
     "egwd:${alphanode_ip}"
   )
 

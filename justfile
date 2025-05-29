@@ -71,6 +71,9 @@ delete_dns: _prerequisites
   @echo "Deleting DNS records..."
   ./scripts/dns.sh delete
 
+reset: delete start delete_dns add_dns
+  @echo "Pratexo demo environment has been reset."
+
 # Print status of Pratexo demo environment
 status: _prerequisites
   @echo "Pratexo demo environment status:"
@@ -81,7 +84,7 @@ status: _prerequisites
 # SSH commands to connect to each VM
 ssh: _prerequisites
   @echo "Available SSH commands:"
-  @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%-20s -> ssh ubuntu@%-15s (IP: %s)\n", $1, $1, $3) }'
+  @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%-20s -> ssh ubuntu@%-15s or ssh ubuntu@%s\n", $1, $1, $3) }'
 
 # Curl commands to make http calls to each service on the alphanode
 curl: _prerequisites
