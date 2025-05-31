@@ -100,7 +100,7 @@ services:
       - NETWORK_ID=bart-lab-nuc
       - JOB_ID=job30
       - TGZ_PATH=./tgz
-      - MINIO_URL=https://9091-pratexo-pratexocore-1xj1mq5u4zj.ws-eu120.gitpod.io/
+      - MINIO_URL=https://9091-pratexo-pratexocore-2iotk0f994i.ws-eu120.gitpod.io/
       - MINIO_ACCESS=admin
       - MINIO_SECRET=pratexoAdmin123
       - MINIO_BUCKET=artifacts-org-1

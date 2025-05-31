@@ -115,3 +115,10 @@ logs: _prerequisites
 hosts: _prerequisites
   @echo "Suggested /etc/hosts entries:"
   @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%s\t%s\n", $3, $1) }'
+# Extract and trust root CA certificate on macOS
+trust_root_ca:
+  @echo "Extracting root CA from Kubernetes secret (on clusternode1)..."
+  multipass exec clusternode1 -- bash -c "kubectl get secret backend-api-crt -n default -o jsonpath='{.data.ca\\.crt}'" | base64 -d > pratexo-root-ca.crt
+  @echo "Adding root CA to macOS system keychain (requires sudo)..."
+  sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain pratexo-root-ca.crt
+  @echo "✅ Root CA added to macOS trust store."
