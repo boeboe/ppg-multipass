@@ -84,7 +84,7 @@ status: _prerequisites
 # SSH commands to connect to each VM
 ssh: _prerequisites
   @echo "Available SSH commands:"
-  @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%-20s -> ssh ubuntu@%-15s or ssh ubuntu@%s\n", $1, $1, $3) }'
+  @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%-20s -> ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ubuntu@%-15s or ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ubuntu@%s\n", $1, $1, $3) }'
 
 # Curl commands to make http calls to each service on the alphanode
 curl: _prerequisites
