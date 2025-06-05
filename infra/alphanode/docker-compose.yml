@@ -92,7 +92,7 @@ services:
       retries: 5
 
   egwd:
-    image: pratexonexus.pratexo.com/egw-deployment:1.2.6
+    image: pratexonexus.pratexo.com/egw-deployment:1.2.11
     platform: ${DOCKER_PLATFORM}
     container_name: 'egwd'
     restart: on-failure
