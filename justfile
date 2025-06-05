@@ -59,7 +59,7 @@ delete_clusternodes: _prerequisites
   @echo "Deleting clusternodes..."
   ./scripts/clusternode.sh delete
 
-reset: delete start delete_dns
+reset: delete start
   @echo "Pratexo demo environment has been reset."
 
 # Print status of Pratexo demo environment
