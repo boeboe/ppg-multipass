@@ -43,3 +43,9 @@ runcmd:
     chmod +x /tmp/k9s
     install /tmp/k9s /usr/local/bin/k9s
     rm -f /tmp/k9s*
+
+  - |
+    echo "Appending global aliases"
+    echo "alias k9s='k9s --kubeconfig /var/snap/microk8s/current/credentials/client.config'" >> /etc/profile.d/global-aliases.sh
+    echo "alias kubectl='kubectl --kubeconfig /var/snap/microk8s/current/credentials/client.config'" >> /etc/profile.d/global-aliases.sh
+    chmod 644 /etc/profile.d/global-aliases.sh

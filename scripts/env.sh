@@ -58,7 +58,7 @@ case "${CLUSTER_CONFIG}" in
     export CLUSTER_VM_NAMES=("clusternode1")
     export CLUSTER_VM_MEMORY="16G"
     export CLUSTER_VM_DISK="100G"
-    export CLUSTER_VM_CPUS=6
+    export CLUSTER_VM_CPUS=8
     export CLUSTER_VM_IMAGE="24.04"
     export CLUSTER_NODEGROUP_NAME="control"
     export CLUSTER_DEPLOYMENT_TEMPLATE="templates/deployment-singlenode.json"

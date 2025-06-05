@@ -29,10 +29,6 @@ start_clusternodes: _prerequisites
   @echo "Generating cluster deployment configuration..."
   ./scripts/clusternode.sh deployment
 
-patch_clusternodes: _prerequisites
-  @echo "Patching clusternodes..."
-  ./scripts/clusternode.sh patch
-
 # Stop Pratexo demo environment
 stop: stop_alphanode stop_clusternodes
   @echo "Pratexo demo environment stopped."
@@ -102,6 +98,7 @@ logs: _prerequisites
 hosts: _prerequisites
   @echo "Suggested /etc/hosts entries:"
   @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%s\t%s\n", $3, $1) }'
+  
 # Extract and trust root CA certificate on macOS
 trust_root_ca:
   @echo "Extracting root CA from Kubernetes secret (on clusternode1)..."
