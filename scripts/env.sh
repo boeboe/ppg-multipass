@@ -29,7 +29,7 @@ done
 if [ "${ALPHA_NODE_ENABLED}" = "true" ]; then
   export ALPHA_VM_NAME="alphanode"
   export ALPHA_VM_MEMORY="2G"
-  export ALPHA_VM_DISK="10G"
+  export ALPHA_VM_DISK="15G"
   export ALPHA_VM_CPUS=1
   export ALPHA_VM_IMAGE="24.04"
 fi
