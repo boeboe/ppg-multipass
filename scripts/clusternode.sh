@@ -9,7 +9,6 @@
 
 SCRIPTS_DIR=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
 INFRA_DIR=$(realpath "${SCRIPTS_DIR}/../infra/clusternode")
-OUTPUT_DIR=$(realpath "${SCRIPTS_DIR}/../output")
 # shellcheck source=/dev/null
 source "${SCRIPTS_DIR}/env.sh"
 # shellcheck source=/dev/null
@@ -71,52 +70,6 @@ function info_clusternodes() {
   done
 }
 
-#######################################
-# Generates a deployment configuration for the clusternode VMs.
-#######################################
-function generate_deployment() {
-  print_info "Generating deployment configuration..."
-  local template_file="${SCRIPTS_DIR}/${CLUSTER_DEPLOYMENT_TEMPLATE}"
-  local output_file="${OUTPUT_DIR}/deployment.json"
-
-  if [[ ! -f "${template_file}" ]]; then
-    print_error "Template file '${template_file}' not found."
-    exit 1
-  fi
-
-  local VM_NODE1_NAME VM_NODE1_IP VM_NODE2_NAME VM_NODE2_IP VM_NODE3_NAME VM_NODE3_IP
-  case "${CLUSTER_CONFIG}" in
-    singlenode)
-      VM_NODE1_NAME="${CLUSTER_VM_NAMES[0]}"
-      VM_NODE1_IP=$(multipass info "${CLUSTER_VM_NAMES[0]}" | awk '/IPv4/ { print $2 }')
-      ;;
-    doublenode)
-      VM_NODE1_NAME="${CLUSTER_VM_NAMES[0]}"
-      VM_NODE2_NAME="${CLUSTER_VM_NAMES[1]}"
-      VM_NODE1_IP=$(multipass info "${CLUSTER_VM_NAMES[0]}" | awk '/IPv4/ { print $2 }')
-      VM_NODE2_IP=$(multipass info "${CLUSTER_VM_NAMES[1]}" | awk '/IPv4/ { print $2 }')
-      ;;
-    triplenode)
-      VM_NODE1_NAME="${CLUSTER_VM_NAMES[0]}"
-      VM_NODE2_NAME="${CLUSTER_VM_NAMES[1]}"
-      VM_NODE3_NAME="${CLUSTER_VM_NAMES[2]}"
-      VM_NODE1_IP=$(multipass info "${CLUSTER_VM_NAMES[0]}" | awk '/IPv4/ { print $2 }')
-      VM_NODE2_IP=$(multipass info "${CLUSTER_VM_NAMES[1]}" | awk '/IPv4/ { print $2 }')
-      VM_NODE3_IP=$(multipass info "${CLUSTER_VM_NAMES[2]}" | awk '/IPv4/ { print $2 }')
-      ;;
-    *)
-      print_error "Unknown CLUSTER_CONFIG: ${CLUSTER_CONFIG}"
-      exit 1
-      ;;
-  esac
-
-  export VM_NODE1_NAME VM_NODE1_IP VM_NODE2_NAME VM_NODE2_IP VM_NODE3_NAME VM_NODE3_IP
-  export NEXUS_USERNAME NEXUS_PASSWORD NEXUS_HELM_REPO_URL NEXUS_DOCKER_URL NEXUS_SNAP_REPO_URL
-  envsubst < "${template_file}" > "${output_file}"
-  print_success "Deployment configuration generated at '${output_file}'."
-}
-
-
 # --- Command Dispatcher ---
 case "${1:-}" in
   start)
@@ -131,11 +84,8 @@ case "${1:-}" in
   info)
     info_clusternodes
     ;;
-  deployment)
-    generate_deployment
-    ;;
   *)
-    echo "Usage: $0 {start|stop|delete|info|deployment}"
+    echo "Usage: $0 {start|stop|delete|info}"
     exit 1
     ;;
 esac

@@ -1,4 +1,5 @@
 #cloud-config
+
 users:
   - name: ubuntu
     passwd: "$6$rounds=4096$abcdefghijk$RANDOMHASHSTRING..."  # optional if using chpasswd

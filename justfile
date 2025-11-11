@@ -16,21 +16,33 @@ _prerequisites:
   ./scripts/prerequisites.sh
 
 # Start Pratexo PowerGuardian demo environment
-start: start_alphanode start_clusternodes
+start: start_alphanode start_clusternodes start_edgenode
   @echo "Pratexo demo environment started."
 
 start_alphanode: _prerequisites
   @echo "Starting alphanode..."
   ./scripts/alphanode.sh start
+  @echo "Copying roadrunner to alphanode..."
+  ./scripts/alphanode.sh roadrunner
+
+shell_alphanode: _prerequisites
+  @echo "Shelling into alphanode..."
+  multipass shell alphanode
 
 start_clusternodes: _prerequisites
   @echo "Starting clusternodes..."
   ./scripts/clusternode.sh start
-  @echo "Generating cluster deployment configuration..."
-  ./scripts/clusternode.sh deployment
+
+start_edgenode: _prerequisites
+  @echo "Starting edgenode..."
+  ./scripts/edgenode.sh start
+
+shell_edgenode: _prerequisites
+  @echo "Shelling into edgenode..."
+  multipass shell edgenode
 
 # Stop Pratexo demo environment
-stop: stop_alphanode stop_clusternodes
+stop: stop_alphanode stop_clusternodes stop_edgenode
   @echo "Pratexo demo environment stopped."
 
 stop_alphanode: _prerequisites
@@ -41,8 +53,12 @@ stop_clusternodes: _prerequisites
   @echo "Stopping clusternodes..."
   ./scripts/clusternode.sh stop
 
+stop_edgenode: _prerequisites
+  @echo "Stopping edgenode..."
+  ./scripts/edgenode.sh stop
+
 # Delete Pratexo demo environment
-delete: delete_alphanode delete_clusternodes
+delete: delete_alphanode delete_clusternodes delete_edgenode
   @echo "Purging multpass resources..."
   @multipass purge
   @echo "Pratexo demo environment deleted."
@@ -55,6 +71,10 @@ delete_clusternodes: _prerequisites
   @echo "Deleting clusternodes..."
   ./scripts/clusternode.sh delete
 
+delete_edgenode: _prerequisites
+  @echo "Deleting edgenode..."
+  ./scripts/edgenode.sh delete
+
 reset: delete start
   @echo "Pratexo demo environment has been reset."
 
@@ -63,42 +83,13 @@ status: _prerequisites
   @echo "Pratexo demo environment status:"
   ./scripts/alphanode.sh info
   ./scripts/clusternode.sh info
+  ./scripts/edgenode.sh info
 
 # SSH commands to connect to each VM
 ssh: _prerequisites
   @echo "Available SSH commands:"
   @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%-20s -> ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ubuntu@%-15s or ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ubuntu@%s\n", $1, $1, $3) }'
 
-# Curl commands to make http calls to each service on the alphanode
-curl: _prerequisites
-  @echo "Available HTTP endpoints on alphanode:"
-  @echo "egw-proxy    -> curl -s -o /dev/null -w \"%{http_code}\\n\" http://alphanode"
-  @echo "egwd         -> curl -s -o /dev/null -w \"%{http_code}\\n\" http://alphanode:8080"
-  @echo "egw          -> curl -s -o /dev/null -w \"%{http_code}\\n\" http://alphanode:5014"
-  @echo "egw-mongo    -> curl -s -o /dev/null -w \"%{http_code}\\n\" http://alphanode:27017"
-
-# Forward ports from alphanode to your public interface
-forward: _prerequisites
-  @echo "Run the following commands in separate terminals to forward ports from alphanode to your public interface:"
-  @echo "egw-proxy    -> sudo socat TCP-LISTEN:10080,fork TCP:alphanode:80"
-  @echo "egwd         -> sudo socat TCP-LISTEN:18080,fork TCP:alphanode:8080"
-  @echo "egw          -> sudo socat TCP-LISTEN:15014,fork TCP:alphanode:5014"
-  @echo "egw-mongo    -> sudo socat TCP-LISTEN:27018,fork TCP:alphanode:27017"
-
-# Show docker log tail commands for each service in alphanode
-logs: _prerequisites
-  @echo "To tail logs for each container on alphanode, run:"
-  @echo "icc          -> multipass exec alphanode -- docker logs -f icc"
-  @echo "egw          -> multipass exec alphanode -- docker logs -f egw"
-  @echo "egw-proxy    -> multipass exec alphanode -- docker logs -f egw-proxy"
-  @echo "egwd         -> multipass exec alphanode -- docker logs -f egwd"
-  @echo "egw-mongo    -> multipass exec alphanode -- docker logs -f egw-mongo"
-
-# Show suggested /etc/hosts entries for manual copy-paste
-hosts: _prerequisites
-  @echo "Suggested /etc/hosts entries:"
-  @multipass list --format csv | tail -n +2 | awk -F, '/Running/ { printf("%s\t%s\n", $3, $1) }'
-  
 # Extract and trust root CA certificate on macOS
 trust_root_ca:
   @echo "Extracting root CA from Kubernetes secret (on clusternode1)..."

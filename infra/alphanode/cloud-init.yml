@@ -24,7 +24,6 @@ packages:
   - curl
   - gnupg
   - lsb-release
-  - docker.io
   - net-tools
   - traceroute
   - tree
@@ -33,35 +32,49 @@ groups:
   - docker
 
 write_files:
-  - path: /etc/apt/sources.list.d/google-cloud-sdk.list
+  - path: /etc/apt/sources.list.d/docker.list
+    permissions: '0644'
     content: |
-      deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main
+      deb [signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu noble stable
 
 runcmd:
+  # Generate SSH keys
+  - ssh-keygen -t rsa -b 4096 -f /home/ubuntu/.ssh/id_rsa -N ""
+  - chown -R ubuntu:ubuntu /home/ubuntu/.ssh
+
+  # Install official Docker repository + Docker CE + Compose v2
+  - |
+      sudo apt-get remove -y docker docker.io containerd runc
+      sudo apt-get update
+      sudo apt-get install -y ca-certificates curl gnupg
+      sudo install -m 0755 -d /etc/apt/keyrings
+      curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+      sudo apt-get update
+      sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+      sudo systemctl enable docker
+      sudo systemctl restart docker
+
   # Enable and start Docker
   - usermod -aG docker ubuntu
   - systemctl enable docker
   - systemctl start docker
 
-  # Install Docker Compose v2 based on architecture
+  # Install kubectl
   - |
-    ARCH=$(uname -m)
-    if [ "$ARCH" = "x86_64" ]; then
-      COMPOSE_ARCH="x86_64"
-    elif [ "$ARCH" = "aarch64" ]; then
-      COMPOSE_ARCH="aarch64"
-    else
-      echo "Unsupported architecture: $ARCH"
-      exit 1
-    fi
+    ARCH=$(dpkg --print-architecture)
+    curl -Lo /tmp/kubectl "https://dl.k8s.io/release/v1.29.15/bin/linux/${ARCH}/kubectl"
+    chmod +x /tmp/kubectl
+    install /tmp/kubectl /usr/local/bin/kubectl
+    rm -f /tmp/kubectl
+    mkdir -p /home/ubuntu/.kube
+    touch /home/ubuntu/.kube/config
+    chown -R ubuntu:ubuntu /home/ubuntu/.kube
 
-    mkdir -p /usr/local/lib/docker/cli-plugins
-    curl -SL https://github.com/docker/compose/releases/latest/download/docker-compose-linux-${COMPOSE_ARCH} \
-      -o /usr/local/lib/docker/cli-plugins/docker-compose
-    chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
-    ln -s /usr/local/lib/docker/cli-plugins/docker-compose /usr/local/bin/docker-compose
-    docker compose version
-
-  # Generate SSH keys
-  - ssh-keygen -t rsa -b 4096 -f /home/ubuntu/.ssh/id_rsa -N ""
-  - chown -R ubuntu:ubuntu /home/ubuntu/.ssh
+  # Install k9s
+  - |
+    ARCH=$(dpkg --print-architecture)
+    curl -Lo /tmp/k9s.tar.gz "https://github.com/derailed/k9s/releases/latest/download/k9s_Linux_${ARCH}.tar.gz"
+    tar xvfz /tmp/k9s.tar.gz -C /tmp
+    chmod +x /tmp/k9s
+    install /tmp/k9s /usr/local/bin/k9s
+    rm -f /tmp/k9s*

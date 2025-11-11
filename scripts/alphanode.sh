@@ -22,12 +22,10 @@ set -euo pipefail
 required_vars=(ALPHA_VM_NAME ALPHA_VM_MEMORY ALPHA_VM_DISK ALPHA_VM_CPUS ALPHA_VM_IMAGE)
 for var in "${required_vars[@]}"; do
   if [[ -z "${!var:-}" ]]; then
-    echo "Error: Environment variable '$var' is not set."
+    echo "Error: Environment variable '${var}' is not set."
     exit 1
   fi
 done
-
-ALPHA_VM_MOUNT_PATH="/home/ubuntu/alphanode"
 
 #######################################
 # Starts and configures the alphanode VM.
@@ -37,18 +35,6 @@ function start_alphanode() {
   ensure_vm_running "${ALPHA_VM_NAME}" "${ALPHA_VM_MEMORY}" "${ALPHA_VM_DISK}" "${ALPHA_VM_CPUS}" \
     "${ALPHA_VM_IMAGE}" "${INFRA_DIR}/cloud-init.yml"
   print_success "Alphanode ready."
-
-  print_info "Copying post installation files to VM..."
-  multipass transfer --recursive \
-    "${INFRA_DIR}/." \
-    "${ALPHA_VM_NAME}:${ALPHA_VM_MOUNT_PATH}/"
-
-  print_info "Executing post-install.sh..."
-  multipass exec "${ALPHA_VM_NAME}" -- env \
-    NEXUS_DOCKER_URL="${NEXUS_DOCKER_URL}" \
-    NEXUS_USERNAME="${NEXUS_USERNAME}" \
-    NEXUS_PASSWORD="${NEXUS_PASSWORD}" \
-    bash "${ALPHA_VM_MOUNT_PATH}/post-install.sh"
 }
 
 #######################################
@@ -85,6 +71,15 @@ function info_alphanode() {
   fi
 }
 
+#######################################
+# Copies roadrunner to the alphanode VM.
+#######################################
+function copy_roadrunner() {
+  print_info "Copying roadrunner binary to alphanode..."
+  multipass transfer -r "${INFRA_DIR}/roadrunner" "${ALPHA_VM_NAME}:/home/ubuntu/roadrunner"
+  print_success "Roadrunner copied to alphanode."
+}
+
 # --- Command Dispatcher ---
 case "${1:-}" in
   start)
@@ -99,8 +94,11 @@ case "${1:-}" in
   info)
     info_alphanode
     ;;
+  roadrunner)
+    copy_roadrunner
+    ;;
   *)
-    echo "Usage: $0 {start|stop|delete|info}"
+    echo "Usage: $0 {start|stop|delete|info|roadrunner}"
     exit 1
     ;;
 esac
